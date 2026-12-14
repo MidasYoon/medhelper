@@ -49,7 +49,7 @@
         const data = await res.json();
         console.log("data : ", data);
 
-        // 판정 카드 : LLM 을 거치지 않고 judgement JSON 으로 바로 그림
+        // 판정 카드
         if (data.judgement) {
           const card = document.createElement("div");
           const colors = { confirmed: "#f8d7da", caution: "#fff3cd", unknown: "#e2e3e5" };

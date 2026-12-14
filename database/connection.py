@@ -18,7 +18,7 @@ DATABASE_URL = URL.create(
     host=os.getenv("DB_HOST", "localhost"),
     port=int(os.getenv("DB_PORT", "3306")),
     database=os.getenv("DB_NAME", "medhelper"),
-    query={"charset": "utf8mb4"},  # 한글 깨짐 방지 (DB README 3번)
+    query={"charset": "utf8mb4"},  # 한글 깨짐 방지
 )
 
 # echo=True : 실행 SQL 로그 출력

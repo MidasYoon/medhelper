@@ -5,12 +5,12 @@ from services.profile_service import delete_session_profile
 
 
 def signup(req: SignupRequest) -> dict:
-    # TODO(C): users 테이블에 login_id, password_hash 저장
+    # TODO: users 테이블에 저장 (비밀번호는 bcrypt)
     raise HTTPException(501, "회원가입은 아직 구현되지 않았습니다")
 
 
 def login(req: LoginRequest) -> LoginResponse:
-    # TODO(C): users 테이블에서 비밀번호 확인 후 세션 토큰 발급
+    # TODO: 비밀번호 확인 후 JWT 발급
     raise HTTPException(501, "로그인은 아직 구현되지 않았습니다")
 
 

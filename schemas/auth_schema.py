@@ -15,7 +15,7 @@ class LoginRequest(BaseModel):
 
 class LoginResponse(BaseModel):
     login_id: str
-    token: str = Field(description="세션 토큰")
+    token: str = Field(description="JWT")
 
 
 Condition = Literal[
@@ -26,5 +26,4 @@ Condition = Literal[
 class Profile(BaseModel):
     pregnant: bool = False
     conditions: list[Condition] = Field(default_factory=list)
-    age_group: str | None = Field(None, description="10대 미만 ~ 70대 이상")
-    save_consent: bool = Field(False, description="true 일 때만 DB 저장")
+    birth_year: int | None = Field(None, description="출생연도 예: 1958")

@@ -13,7 +13,7 @@ def get_profile(username: str) -> Profile:
 
 @profile_router.put("")
 def put_profile(username: str, profile: Profile) -> Profile:
-    """내 정보 저장. save_consent 가 true 일 때만 DB 저장, 아니면 세션에만"""
+    """내 정보 저장 (세션에만 저장)"""
     return profile_service.put_profile(username, profile)
 
 

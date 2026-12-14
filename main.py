@@ -8,19 +8,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from sqlalchemy import text
 
-load_dotenv()
+from database.connection import engine
+from routes.auth_route import auth_router
+from routes.chat_route import chat_router
+from routes.drug_route import drug_router
+from routes.profile_route import profile_router
 
-from database.connection import engine  # noqa: E402  load_dotenv 뒤에 import
-from routes.auth_route import auth_router  # noqa: E402
-from routes.chat_route import chat_router  # noqa: E402
-from routes.drug_route import drug_router  # noqa: E402
-from routes.profile_route import profile_router  # noqa: E402
+load_dotenv()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("=== 서버 시작 : medhelper DB 연결 확인 ===")
-    # 테이블은 medhelper_db_setup 의 SQL 로 이미 만들어져 있으므로 create_all 하지 않음
+    # 테이블은 이미 만들어져 있으므로 create_all 하지 않음
     with engine.connect() as conn:
         count = conn.execute(text("SELECT COUNT(*) FROM products")).scalar()
         print("products 행 수 : ", count)

@@ -1,0 +1,88 @@
+import json
+
+from langchain_core.tools import tool
+from pydantic import BaseModel, Field
+
+# 판정 로직 구현 전까지 임시 결과 반환
+_SAMPLE_FIND = {
+    "status": "exact",
+    "item_seq": "202106092",
+    "item_name": "타이레놀정500밀리그람(아세트아미노펜)",
+    "candidates": [],
+}
+
+# 판콜에이내복액 + 타이레놀정500, 고혈압
+_SAMPLE_JUDGEMENT = {
+    "level": "confirmed",
+    "title": "함께 복용하지 마세요",
+    "drugs": [
+        {"item_seq": "196800036", "item_name": "판콜에이내복액", "otc_type": "일반의약품", "has_easy": True},
+        {"item_seq": "202106092", "item_name": "타이레놀정500밀리그람(아세트아미노펜)", "otc_type": "일반의약품", "has_easy": True},
+    ],
+    "findings": [
+        {"type": "duplicate_ingredient", "level": "confirmed", "item_seqs": ["196800036", "202106092"],
+         "ingredient": "아세트아미노펜", "source": "허가정보 성분",
+         "detail": "두 약 모두 아세트아미노펜이 들어 있어요. 같은 성분을 겹쳐 먹게 돼요."},
+        {"type": "condition_text", "level": "caution", "item_seqs": ["196800036"],
+         "source": "e약은요 주의사항",
+         "detail": "판콜에이내복액 주의사항에 '고혈압'이 나와요.",
+         "quote": "…갑상선질환, 당뇨병, 고혈압, 위십이지장궤양…", "chunk_id": "196800036:atpn"},
+    ],
+    "profile_applied": {"pregnant": False, "conditions": ["고혈압"], "birth_year": None},
+    "notices": ["나이 정보가 없어 연령 금기는 확인하지 않았어요."],
+    "supplement_warnings": [],
+    "data_as_of": "2026-12-13",
+}
+
+_SAMPLE_DAILY_DOSE = {
+    "findings": [],
+    "results": [{"ingredient": "아세트아미노펜", "total_mg": 3900, "max_mg": 4000,
+                 "exceeded": False, "basis": "DUR 용량주의"}],
+    "notices": ["구아이페네신: 함량 정보가 없어 계산하지 못했어요."],
+}
+
+
+class DoseItem(BaseModel):
+    item_seq: str = Field(description="품목기준코드")
+    per_dose: float = Field(description="1회에 먹는 개수 (정·캡슐·병·포)")
+    times_per_day: int = Field(description="하루 횟수")
+
+
+@tool
+def find_drug(name: str) -> str:
+    """사용자가 말한 약 이름 하나를 품목(item_seq)으로 확정한다.
+    약 이름이 나오면 다른 Tool보다 먼저 부른다.
+    status 가 candidates 나 fail 이면 판정하지 말고 후보를 보여 준다."""
+    # TODO: resolve_drug() 연결
+    return json.dumps(_SAMPLE_FIND, ensure_ascii=False)
+
+
+@tool
+def check_dur(
+    item_seqs: list[str],
+    pregnant: bool = False,
+    birth_year: int | None = None,
+    conditions: list[str] = [],
+) -> str:
+    """약(들)을 같이 먹어도 되는지 DB로 판정한다. 같이 먹어도 되는지 묻는 질문에는 반드시 부른다.
+    병용금기, 같은 성분 중복, 효능군 중복, 임부·연령·노인·투여기간 주의, 지병 관련 주의를 본다.
+    pregnant, birth_year, conditions 는 메시지 첫 줄 [내 정보: …]에서 읽어 넘긴다.
+    결과는 판정 JSON 이며 title, detail 문구는 바꾸지 않고 그대로 쓴다."""
+    # TODO: judge.check_dur() 연결
+    return json.dumps(_SAMPLE_JUDGEMENT, ensure_ascii=False)
+
+
+@tool
+def check_daily_dose(doses: list[DoseItem]) -> str:
+    """약마다 1회 개수와 하루 횟수를 받아, 겹치는 성분의 하루 합산량이 최대량을 넘는지 계산한다.
+    사용자가 개수·횟수를 말했을 때만 부른다."""
+    # TODO: judge.check_daily_dose() 연결
+    return json.dumps(_SAMPLE_DAILY_DOSE, ensure_ascii=False)
+
+
+@tool
+def get_permit_text(item_seq: str, section: str) -> str:
+    """e약은요 설명이 없는 약(처방약 등)의 허가 원문을 가져온다.
+    section: efcy(효능) / use_method(용법) / atpn(주의사항, 일반의약품만)"""
+    # TODO: drug_texts 허가 원문 조회
+    return "허가 원문 예시: 이 약은 고지혈증 치료에 사용합니다."
