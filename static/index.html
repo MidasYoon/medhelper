@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>복약 도우미</title>
+</head>
+<body>
+  <h1>복약 도우미</h1>
+  <p>참고용이며 정확한 복약 지도는 약사 또는 의사와 상담하세요.</p>
+  <hr>
+  <input id="username" type="text" placeholder="사용자 이름" value="guest" />
+  <div style="width: 480px; height: 360px; background-color: aliceblue; overflow:auto;" id="box">
+    <div id="out"></div>
+  </div>
+  <textarea id="text" rows="3" cols="60">타이레놀이랑 판콜에이 같이 먹어도 돼?</textarea>
+  <br>
+  <button id="go">전송</button><span id="timer"></span>
+  <hr>
+  <script>
+    const text = document.getElementById("text");
+    const usernameEl = document.getElementById("username");
+
+    document.getElementById("go").addEventListener("click", async () => {
+      const out = document.getElementById("out");
+      const box = document.getElementById("box");
+      const btn = document.getElementById("go");
+      const timer = document.getElementById("timer");
+      const value = text.value.trim();
+      const username = usernameEl.value.trim() || "guest";
+      if (!value) return;
+
+      btn.disabled = true;
+      const userMsg = document.createElement("div");
+      userMsg.textContent = "🙋 " + value;
+      userMsg.style.color = "red";
+      out.appendChild(userMsg);
+
+      const t0 = performance.now();
+      const tick = setInterval(() => {
+        timer.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
+      }, 100);
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: value, username: username }),
+        });
+        const data = await res.json();
+        console.log("data : ", data);
+
+        // 판정 카드 : LLM 을 거치지 않고 judgement JSON 으로 바로 그림
+        if (data.judgement) {
+          const card = document.createElement("div");
+          const colors = { confirmed: "#f8d7da", caution: "#fff3cd", unknown: "#e2e3e5" };
+          card.style.backgroundColor = colors[data.judgement.level];
+          card.textContent = "[판정] " + data.judgement.title;
+          out.appendChild(card);
+        }
+        const botMsg = document.createElement("div");
+        botMsg.style.whiteSpace = "pre-wrap";
+        botMsg.textContent = "🤖 " + data.answer;
+        out.appendChild(botMsg);
+      } catch (e) {
+        out.appendChild(document.createTextNode("[에러] " + e.message));
+      } finally {
+        clearInterval(tick);
+        btn.disabled = false;
+        text.value = "";
+        box.scrollTop = box.scrollHeight;
+      }
+    });
+  </script>
+</body>
+</html>
