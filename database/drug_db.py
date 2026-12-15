@@ -13,5 +13,5 @@ def search_drugs(item_seqs: list[str], db: Session) :
     return db.execute(
         select(DurRule, ProductDur)
         .join(DurRule, (ProductDur))
-        .where(Product.item_seq.in_(item_seqs))
+        .where(ProductDur.item_seq.in_(item_seqs))
     )
