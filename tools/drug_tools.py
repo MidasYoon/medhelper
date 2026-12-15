@@ -2,6 +2,8 @@ import json
 
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
+from database.connection import SessionLocal 
+from services.name_resolver import resolve_drug
 
 # 판정 로직 구현 전까지 임시 결과 반환
 _SAMPLE_FIND = {
@@ -56,7 +58,9 @@ def find_drug(name: str) -> str:
     fail 이면 약 이름을 다시 물어본다."""
     print("[TOOL 호출] find_drug")
     # TODO: resolve_drug() 연결
-    return json.dumps(_SAMPLE_FIND, ensure_ascii=False)
+    with SessionLocal() as db:
+        drug = resolve_drug(name, db)
+    return json.dumps(drug, ensure_ascii=False)
 
 
 @tool
