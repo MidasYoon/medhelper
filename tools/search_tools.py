@@ -13,7 +13,9 @@ _SAMPLE_RESULT = (
 @tool
 def search_drug_info(query: str, item_seq: str | None = None) -> str:
     """e약은요(일반의약품 쉬운 설명)에서 복용법·주의사항·상호작용·부작용·보관법 문장을 찾는다.
-    설명이 필요할 때 부르고, 약이 정해졌으면 item_seq 를 함께 넘긴다.
+    설명을 물었을 때, 또는 개수 없이 하루 최대량을 물었을 때 부른다. 먹어도 되는지, 같이 먹어도 되는지만 물으면 부르지 않는다.
+    find_drug 로 확정한 약이면 그 item_seq 를 함께 넘긴다.
     결과 문장만 근거로 설명한다. 근거가 없으면 "관련 설명을 찾지 못했어요."를 돌려준다."""
+    print("[TOOL 호출] search_drug_info")
     # TODO: retriever.search() 연결
     return _SAMPLE_RESULT
