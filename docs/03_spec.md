@@ -24,7 +24,7 @@
 
 ## 1. 이 문서에서 새로 제안한 것 (팀 확인 필요)
 
-`02_decisions.md`에 없던 세부를 정하느라 새로 제안한 것이에요. 확인받으면 `02_decisions.md`에 D-27부터 옮겨 적어요.
+`02_decisions.md`에 없던 세부를 정하느라 새로 제안한 것이에요. 확인받으면 `02_decisions.md`에 D-28부터 옮겨 적어요.
 
 | 번호 | 제안 | 이유 |
 |---|---|---|
@@ -62,13 +62,13 @@ medhelper/
 │  ├─ drug_tools.py                  find_drug, check_dur, check_daily_dose, get_permit_text
 │  └─ search_tools.py                search_drug_info
 ├─ agents/
-│  ├─ med_agent.py                   create_agent, chat()
+│  ├─ agent.py                       create_agent, read_tool_results() (Tool 결과에서 판정·후보 꺼내기)
 │  └─ prompts.py                     SYSTEM_PROMPT, MedAnswer
 ├─ services/
 │  ├─ name_resolver.py               resolve_drug()
 │  ├─ judge.py                       판정 로직 (check_dur·check_daily_dose가 부름)
 │  ├─ verify.py                      verify()
-│  └─ chat·drug·auth·profile_service.py
+│  └─ chat·drug·auth·profile_service.py   chat_service.py = chat() (/chat 처리 순서 9-4)
 ├─ routes/                           chat·drug·auth·profile_route.py
 ├─ frontend/src/pages/               ChatPage.jsx(채팅), SearchPage.jsx(약품 검색), LoginPage.jsx(로그인·내 정보) (React + Vite, D-25)
 ├─ data/
@@ -501,11 +501,11 @@ class ChatResponse(BaseModel):
 
 | 항목 | 값 |
 |---|---|
-| model | `core/llm.py`의 `get_llm()` → Nova 2 Lite, temperature 0.0 |
+| model | `core/llm.py`의 `get_llm(max_token=2048)` → Nova 2 Lite, temperature 0.0. 기본 512토큰이면 최종 답(`MedAnswer`)이 잘려 실패해요 |
 | tools | 4장의 5개 |
 | system_prompt | 9-3, `make_prompt()`로 올해 연도를 넣음 (회의록 에이전트의 `{today}` 방식) **[수정 01]** |
 | response_format | `MedAnswer` (9-2) |
-| middleware | `SummarizationMiddleware` (4,000토큰 넘으면 요약, 최근 메시지 10개 유지) |
+| middleware | `SummarizationMiddleware` (메시지 40개 넘으면 요약, 최근 메시지 20개 유지, D-27) |
 | checkpointer | `InMemorySaver`, `thread_id = login_id` (없으면 `"guest"`) |
 
 ### 9-2. `MedAnswer`
@@ -564,13 +564,13 @@ class MedAnswer(BaseModel):
 11. `findings` 첫 줄은 `check_dur`의 `title`, 다음 줄부터 근거마다 `detail`. `check_daily_dose`의 `findings`도 이어서 쓴다.
 12. `check_dur`·`check_daily_dose` 결과에 `notices`가 있으면 `explanation`에 함께 알려 준다.
 
-### 9-4. 처리 순서 (`chat()` → `/chat`)
+### 9-4. 처리 순서 (`services/chat_service.py`의 `chat()` → `/chat`)
 
 1. `/chat`이 메시지와 토큰을 받아요. 토큰의 `login_id`로 세션의 내 정보를 꺼내요.
 2. 메시지 앞에 `[내 정보: 임신 중 · 고혈압 · 1958년생]`(없으면 `[내 정보: 없음]`)을 붙여 `agent.invoke()`를 실행해요. 다른 사람 약인지는 에이전트가 판단해요(9-3 1-1).
 3. `result["messages"]`의 ToolMessage에서 **마지막 `check_dur` 결과 → `judgement`**, `check_daily_dose`의 `findings`를 합침, `find_drug`의 `candidates` → `candidates`
 4. `result["structured_response"]`(MedAnswer)로 `answer`를 만들어요.
-5. `verify()` (9-5)
+5. `verify()` (9-5). 그다음 verdict가 확정·주의·정보 없음·설명인데 답이 "정확한 복약 지도는 약사 또는 의사와 상담하세요."로 끝나지 않으면 이 문장을 붙여요(9-3 규칙 10). verify가 고정 문구로 바꾼 답에는 붙이지 않아요.
 6. `search_logs`에 기록하고 응답해요.
 
 **후보 선택 흐름 [수정 01]**
@@ -599,6 +599,20 @@ class MedAnswer(BaseModel):
 | `verdict`가 설명·후보 선택·추가 질문·범위 밖 **[수정 01]** | 판정 비교는 하지 않고 금지 표현만 검사, `judgement = None` |
 
 **금지 표현 (초안)**: 안전합니다, 안전해요, 괜찮습니다, 괜찮아요, 문제없, 드셔도 됩니다, 드셔도 돼요, 복용하셔도 됩니다
+
+### 9-6. 입력 검증과 오류 처리
+
+`chat()`이 에이전트를 부르기 전에 입력을 검사하고, 에이전트 실행 중 오류가 나면 안내 문구로 답해요 (RAG 3 워크북 "입력 검증 + 오류 안전망" 방식).
+
+| 경우 | `answer` | 나머지 |
+|---|---|---|
+| 질문이 비었음 (공백만 있음) | "질문을 입력해 주세요." | 에이전트를 부르지 않음 |
+| 질문이 500자를 넘음 | "질문이 너무 길어요. 500자 이내로 입력해 주세요." | 에이전트를 부르지 않음 |
+| `agent.invoke()` ~ `verify()` 중 오류 | "일시적인 오류로 답변하지 못했어요. 잠시 후 다시 시도해 주세요." | 서버 로그에 오류를 남김 |
+
+- 오류 예: Tool 반복 호출 제한 초과, 최종 답(`structured_response`) 없음, Bedrock 호출 실패, Tool 결과를 읽지 못함
+- 세 경우 모두 `judgement = None`, `candidates`·`sources`는 빈 목록이고 응답 코드는 200이에요.
+- 오류가 나도 같은 사용자의 다음 질문은 정상으로 처리돼요 (12-15 확인).
 
 ---
 
