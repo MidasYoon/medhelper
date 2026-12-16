@@ -14,6 +14,8 @@ from schemas.drug_schema import DrugDetail, DrugSearchResponse, Ingredient
 SECTION_ORDER = ["efcy", "use_method", "atpn_warn", "atpn", "intrc", "se", "deposit"]
 CONDITION_SECTIONS = ["atpn_warn", "atpn", "intrc"]  # 지병 문장을 찾는 곳 (5-4)
 MAX_SENTENCES_PER_CONDITION = 2
+HIGHLIGHT_CONTEXT_CHARS = 20  # 지병 단어 앞뒤로 인용할 글자 수 (5-4 quote 방식)
+SHORT_SENTENCE_CHARS = 40  # 이보다 짧은 문장은 자르지 않고 그대로
 
 # DUR type_name → Finding.type, level (상세 화면은 정보. 5-2 · 5-3 기준. 병용금기는 넣지 않음)
 DUR_TYPES = {
@@ -155,10 +157,28 @@ def _highlights(profile: Profile, texts: dict[str, str], dur: list[Finding]) -> 
     sentences = [s for sec in CONDITION_SECTIONS if sec in texts for s in _sentences(texts[sec])]
     for condition in profile.conditions:
         words = _condition_keywords(condition)
-        found = [s for s in sentences if any(w in s for w in words)]
-        for s in found[:MAX_SENTENCES_PER_CONDITION]:
-            lines.append(f"{condition}: {s}")
+        quotes: list[str] = []
+        for s in sentences:
+            quote = _quote(s, words)
+            if quote and quote not in quotes:  # 같은 인용은 하나만
+                quotes.append(quote)
+            if len(quotes) == MAX_SENTENCES_PER_CONDITION:
+                break
+        lines.extend(f'{condition}: "{q}"' for q in quotes)
     return lines
+
+
+def _quote(sentence: str, words: list[str]) -> str | None:
+    # 문장에서 가장 먼저 나온 지병 단어 하나의 앞뒤만 잘라 인용. 없으면 None
+    hits = [(sentence.find(w), w) for w in words if w in sentence]
+    if not hits:
+        return None
+    if len(sentence) <= SHORT_SENTENCE_CHARS:
+        return sentence
+    pos, word = min(hits)
+    start = max(0, pos - HIGHLIGHT_CONTEXT_CHARS)
+    end = min(len(sentence), pos + len(word) + HIGHLIGHT_CONTEXT_CHARS)
+    return ("…" if start > 0 else "") + sentence[start:end] + ("…" if end < len(sentence) else "")
 
 
 def detail(item_seq: str, db: Session, profile: Profile | None = None) -> DrugDetail | None:
