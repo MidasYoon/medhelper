@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { login } from '../api/auth.js'
+import { login, signup } from '../api/auth.js'
 import { CONDITIONS, useUser } from '../user/userContext.js'
 import styles from './LoginPage.module.css'
 
@@ -83,10 +83,21 @@ function LoginPage() {
     setMessage('')
     try {
       const res = await login(loginId, password)
-      loginAs(res.login_id)
+      loginAs(res.login_id, res.token)
       setPassword('')
     } catch (err) {
       setMessage(err.message)
+    }
+  }
+
+  // 같은 아이디 · 비밀번호 칸으로 가입. 자동 로그인은 하지 않음
+  const handleSignup = async () => {
+    setMessage('')
+    try {
+      await signup(loginId, password)
+      setMessage('회원가입 되었습니다. 로그인해 주세요.')
+    } catch (err) {
+      setMessage(err.message)  // 서버 문구 그대로 (409 이미 있는 아이디 등)
     }
   }
 
@@ -103,9 +114,14 @@ function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="비밀번호"
             />
-            <button type="submit" className="primary" disabled={!loginId || !password}>
-              로그인
-            </button>
+            <div className={styles.buttons}>
+              <button type="submit" className="primary" disabled={!loginId || !password}>
+                로그인
+              </button>
+              <button type="button" onClick={handleSignup} disabled={!loginId || !password}>
+                회원가입
+              </button>
+            </div>
           </form>
         ) : (
           <div className={styles.row}>
@@ -119,16 +135,23 @@ function LoginPage() {
 
       <section className={styles.box}>
         <h2>내 정보</h2>
-        <p className={styles.help}>
-          임신 여부와 지병을 고르면 모든 답변과 약품 검색에 반영돼요. 로그아웃하면 지워져요.
-        </p>
-        {/* 서버에서 내 정보를 다시 받으면 key 가 바뀌어 폼이 새로 그려짐 */}
-        <ProfileForm
-          key={JSON.stringify(profile)}
-          profile={profile}
-          onSave={saveProfile}
-          onMessage={setMessage}
-        />
+        {isGuest ? (
+          // 비로그인은 저장하면 401 이라 폼 대신 안내
+          <p className={styles.help}>로그인하면 내 정보를 저장할 수 있어요.</p>
+        ) : (
+          <>
+            <p className={styles.help}>
+              임신 여부와 지병을 고르면 모든 답변과 약품 검색에 반영돼요. 로그아웃하면 지워져요.
+            </p>
+            {/* 서버에서 내 정보를 다시 받으면 key 가 바뀌어 폼이 새로 그려짐 */}
+            <ProfileForm
+              key={JSON.stringify(profile)}
+              profile={profile}
+              onSave={saveProfile}
+              onMessage={setMessage}
+            />
+          </>
+        )}
       </section>
 
       {message && <p className={styles.message}>{message}</p>}
