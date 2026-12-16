@@ -45,7 +45,7 @@
 |---|---|---|---|
 | **1. 각자 준비** | 내 컴퓨터 MySQL에 DB 넣기(`run_all.bat`), `.env`, Bedrock 호출 확인 | 같음 | 같음 |
 | **2. 공용 뼈대** | **혼자 만들어 master에 올림** (4장 목록) | 기다리는 동안: 데모 약 30개 목록, `aliases.csv` 초안 | 기다리는 동안: `embed_easy.py` 준비. **뼈대가 올라오면 바로 첫 임베딩 실행** (오래 걸림) |
-| **3. 나눠서 개발** | 에이전트 + 프롬프트, `/chat`, `verify`, 채팅 화면 | `resolve_drug`·`find_drug`, `check_dur`, `check_daily_dose`, `get_permit_text` | `search`·`search_drug_info`, 약품 검색 화면, 로그인·내 정보 |
+| **3. 나눠서 개발** | 에이전트 + 프롬프트(증상으로 약 찾기 포함, D-28), `/chat`, `verify`, 채팅 화면 | `resolve_drug`·`find_drug`, `check_dur`, `check_daily_dose`, `get_permit_text` | `search`·`search_drug_info`, `search_by_symptom`(🅱 `check_dur`가 끝난 뒤, D-28), 약품 검색 화면, 로그인·내 정보 |
 | **4. 합치기** | **진행 담당.** 🅱 → 🅲 → 🅰 순서로 합치고, 빈 껍데기를 진짜 함수로 바꿔 처음부터 끝까지 돌려 봄 | 자기 부분 오류 고치기 | 자기 부분 오류 고치기 |
 | **5. 마무리** | EC2 배포, 화면 다듬기 | 가벼운 평가 (7장) → 틀린 것 고치기 | 가벼운 검색 확인 (7장), README 초안. 시간이 남으면 매일 갱신 |
 | **6. 발표 준비** | 아키텍처 설명 + 시연, 시연 영상 | 판정 설계 + 평가 숫자 | 데이터·검색 설명, README 완성 |
@@ -84,7 +84,7 @@
 |---|---|
 | `main.py`, `core/`, `database/`, `schemas/`, `models/`, `requirements.txt`, `.env.example`, `.gitignore` | **공용** (2번 뒤에는 합의 + 🅰가 고침. 예외: `requirements.txt`의 `botocore[crt]` 추가는 공석현, D-26) |
 | `agents/`, `services/verify.py`, `services/chat_service.py`, `routes/chat_route.py`, `frontend/src/pages/ChatPage.jsx` | 🅰 |
-| `services/name_resolver.py`, `services/judge.py`, `tools/drug_tools.py`, `data/aliases.csv`, `data/condition_keywords.yaml`, `data/query_mapping.yaml`, `tests/test_judge.py`, `tests/test_resolver.py`, `eval/` 판정 평가 | 🅱 |
+| `services/name_resolver.py`, `services/judge_service.py`, `tools/drug_tools.py`, `data/aliases.csv`, `data/condition_keywords.yaml`, `data/query_mapping.yaml`, `tests/test_judge.py`, `tests/test_resolver.py`, `eval/` 판정 평가 | 🅱 |
 | `rag/`, `tools/search_tools.py`, `services/drug_service.py`, `routes/drug_route.py`, `frontend/src/pages/SearchPage.jsx`, `services/auth_service.py`, `services/profile_service.py`, `routes/auth_route.py`, `routes/profile_route.py`, `frontend/src/pages/LoginPage.jsx`, `tests/test_retriever.py` | 🅲 |
 | `docs/`, `CLAUDE.md`, `README.md` | 결정이 생긴 사람이 고치고 셋에게 알림 |
 
