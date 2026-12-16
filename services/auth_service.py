@@ -24,7 +24,8 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")  # D-14
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-def _unauthorized() -> HTTPException:
+def unauthorized() -> HTTPException:
+    # 401 응답 하나로 맞춤 (토큰 오류 · guest 가 내 정보를 바꾸려 할 때)
     return HTTPException(401, "로그인이 필요해요", headers={"WWW-Authenticate": "Bearer"})
 
 
@@ -75,10 +76,10 @@ def read_token(token: str) -> str:
     try:
         payload = jwt.decode(token, _secret_key(), algorithms=[ALGORITHM])
     except JWTError:
-        raise _unauthorized()
+        raise unauthorized()
     login_id = payload.get("sub")
     if not login_id:
-        raise _unauthorized()
+        raise unauthorized()
     return login_id
 
 
@@ -92,10 +93,11 @@ def get_login_id(
         return GUEST_ID
     # 헤더는 있는데 Bearer 모양이 아니면 HTTPBearer(auto_error=False)가 None 을 줌 → 401
     if credentials is None:
-        raise _unauthorized()
+        raise unauthorized()
     return read_token(credentials.credentials)
 
 
-def logout(username: str) -> dict:
-    delete_session_profile(username)  # 로그아웃 시 세션의 건강 정보 삭제
+def logout(login_id: str) -> dict:
+    if login_id != GUEST_ID:  # guest 는 저장된 내 정보가 없음
+        delete_session_profile(login_id)  # 로그아웃 시 세션의 건강 정보 삭제
     return {"message": "로그아웃 되었습니다"}
