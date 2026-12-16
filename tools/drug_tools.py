@@ -107,5 +107,5 @@ def get_permit_text(item_seq: str, section: str) -> str:
     print("[TOOL 호출] get_permit_text")
     # TODO: drug_texts 허가 원문 조회
     with SessionLocal() as db:
-        drug_texts = get_drug_texts(item_seq, section, db)
-    return drug_texts
+        body = get_drug_texts(item_seq, section, db)
+        return body if body else "허가 원문에 이 항목이 없어요."

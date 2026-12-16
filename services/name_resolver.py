@@ -15,10 +15,21 @@ _CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "aliases.csv"
 
 def resolve_drug(name: str, db: Session) -> dict:
     name_norm = normalize(name) #정규화
+    if not name_norm:   # 빈 입력·공백·괄호만 있는 입력은 찾을 수 없음 ("" 는 모든 이름의 앞부분과 일치해 버린다)
+        return {"status": "fail", "candidates": []}
     print(name_norm)
     names = _load_names(db)
     aliases  = load_aliases()
-    
+
+    # 0단계: 정규화 전 원래 이름(앞뒤 공백만 제거)이 item_name과 정확히 같은 품목 (S-09)
+    raw = name.strip()
+    same = [s for s in names if _ORIG[s] == raw]
+    if len(same) == 1:
+        return {"status": "exact", "item_seq": same[0], "item_name": _ORIG[same[0]], "candidates": []}
+    if len(same) >= 2:   # 이름이 완전히 같은 품목이 여러 개(3쌍)
+        return {"status": "candidates", "candidates": [
+            {"item_seq": s, "item_name": _ORIG[s], "score": 100.0} for s in same[:3]]}
+
     if name_norm in aliases :
         item_seq = aliases[name_norm]
         print(item_seq)
