@@ -13,16 +13,16 @@ CLOSING = "정확한 복약 지도는 약사 또는 의사와 상담하세요."
 CLOSING_VERDICTS = {"확정", "주의", "정보 없음", "설명"}
 
 
-def _profile_line(username: str) -> str:
+def _profile_line(login_id: str) -> str:
     # 메시지 첫 줄에 붙일 [내 정보: ...]
-    p = get_profile(username)
+    p = get_profile(login_id)
     items = (["임신 중"] if p.pregnant else []) + list(p.conditions)
     if p.birth_year:
         items.append(f"{p.birth_year}년생")
     return f"[내 정보: {' · '.join(items) if items else '없음'}]"
 
 
-def chat(req: ChatRequest) -> ChatResponse:
+def chat(req: ChatRequest, login_id: str) -> ChatResponse:
     # 입력 검증
     question = (req.message or "").strip()
     if not question:
@@ -30,9 +30,9 @@ def chat(req: ChatRequest) -> ChatResponse:
     if len(question) > MAX_LENGTH:
         return ChatResponse(answer=TOO_LONG_ANSWER)
 
-    message = f"{_profile_line(req.username)}\n{question}"
+    message = f"{_profile_line(login_id)}\n{question}"
     # 사용자별 대화 기록을 이어서 씀, Tool 반복 호출은 50단계까지
-    config = {"configurable": {"thread_id": req.username}, "recursion_limit": 50}
+    config = {"configurable": {"thread_id": login_id}, "recursion_limit": 50}
 
     # 에이전트·Tool 결과 처리 중 오류가 나면 안내 문구로 응답
     try:
