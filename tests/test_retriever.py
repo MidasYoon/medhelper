@@ -4,10 +4,14 @@ pytest tests/test_retriever.py -v
 python tests/test_retriever.py
 
 1 · 2번은 Bedrock 을 부름 (aws login 필요). 3 · 4번은 Bedrock · DB · 판정 코드 없이 가짜로 돌림.
+5 · 6번은 가짜 Reranker 로 Rerank 실패 · 지연 때 폴백을 봄 (Bedrock 호출 없음, 8-2 7번).
 """
 
 import json
+import logging
+import os
 import sys
+import time
 import types
 from contextlib import contextmanager
 from pathlib import Path
@@ -104,8 +108,91 @@ def test_symptom_query_shape():
     assert calls[0]["k"] == 10
 
 
+class _FakeReranker:
+    def __init__(self, behavior):
+        self.behavior = behavior
+
+    def rerank(self, documents, query, top_n=None, **kwargs):
+        return self.behavior()
+
+
+class _WarningRecorder(logging.Handler):
+    def __init__(self):
+        super().__init__(level=logging.WARNING)
+        self.messages = []
+
+    def emit(self, record):
+        self.messages.append(record.getMessage())
+
+
+@contextmanager
+def _fake_reranker_env(behavior, timeout_sec: str | None = None):
+    """retriever._reranker 를 가짜로 바꾸고 (Bedrock Rerank 안 부름), 끝나면 되돌림 + cache_clear"""
+    saved_reranker = retriever._reranker
+    saved_timeout = os.environ.get("RERANK_TIMEOUT_SEC")
+    recorder = _WarningRecorder()
+    logger = logging.getLogger("rag.retriever")
+    retriever._reranker = lambda: _FakeReranker(behavior)
+    if timeout_sec is not None:
+        os.environ["RERANK_TIMEOUT_SEC"] = timeout_sec
+    logger.addHandler(recorder)
+    try:
+        yield recorder
+    finally:
+        logger.removeHandler(recorder)
+        retriever._reranker = saved_reranker
+        saved_reranker.cache_clear()
+        if saved_timeout is None:
+            os.environ.pop("RERANK_TIMEOUT_SEC", None)
+        else:
+            os.environ["RERANK_TIMEOUT_SEC"] = saved_timeout
+
+
+def _check_fallback_results(results):
+    assert results, "결과 0개"
+    assert len(results) <= 3
+    assert all(r["item_seq"] == "202106092" for r in results)
+    assert all(isinstance(r["score"], (int, float)) for r in results)
+
+
+def test_rerank_failure_fallback():
+    def fail():
+        raise RuntimeError("가짜 Rerank 실패")
+
+    # item_seq 경로라 임베딩도 안 부름 → Bedrock 호출 0번
+    with _fake_reranker_env(fail) as recorder:
+        results = retriever.search("몇 시간 간격으로 먹어?", item_seq="202106092", k=3)
+    _check_fallback_results(results)
+    assert any("Rerank 실패" in m for m in recorder.messages), "폴백 로그 없음"
+
+
+def test_rerank_timeout_fallback():
+    fake_sleep = 2.0
+
+    def slow():
+        time.sleep(fake_sleep)
+        return []
+
+    retriever._store()  # FAISS 불러오기 시간은 빼고 잼
+    with _fake_reranker_env(slow, timeout_sec="0.5") as recorder:
+        started = time.time()
+        results = retriever.search("몇 시간 간격으로 먹어?", item_seq="202106092", k=3)
+        elapsed = time.time() - started
+    _check_fallback_results(results)
+    assert elapsed < fake_sleep, f"시간 제한이 안 걸림 ({elapsed:.2f}초)"
+    assert any("Rerank 실패" in m for m in recorder.messages), "폴백 로그 없음"
+
+
 if __name__ == "__main__":
-    tests = [test_section_filter, test_item_seq_filter, test_symptom_excludes_confirmed, test_symptom_query_shape]
+    logging.basicConfig(level=logging.WARNING, format="  [%(levelname)s] %(name)s: %(message)s")
+    tests = [
+        test_section_filter,
+        test_item_seq_filter,
+        test_symptom_excludes_confirmed,
+        test_symptom_query_shape,
+        test_rerank_failure_fallback,
+        test_rerank_timeout_fallback,
+    ]
     failed = 0
     for t in tests:
         try:
