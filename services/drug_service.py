@@ -9,6 +9,7 @@ from models.drug_model import DrugText, DurRule, Product, ProductDur, ProductIng
 from schemas.auth_schema import Profile
 from schemas.chat_schema import Finding
 from schemas.drug_schema import DrugDetail, DrugSearchResponse, Ingredient
+from services import name_resolver  # database.drug_db.search 와 이름이 겹쳐서 모듈 이름을 붙여 부름
 
 # 섹션 순서: 효능 · 사용법 · 경고 · 주의사항 · 상호작용 · 부작용 · 보관법
 SECTION_ORDER = ["efcy", "use_method", "atpn_warn", "atpn", "intrc", "se", "deposit"]
@@ -35,8 +36,14 @@ _EMPTY_CONTENT = {"", "-", "_"}
 
 
 def search(q: str, db: Session) -> DrugSearchResponse:
-    # TODO: 약 이름 후보 찾기
-    return DrugSearchResponse(status="fail")
+    # 약 이름 찾기는 🅱 resolve_drug (4-1) 결과를 그대로 씀. search_logs 기록은 하지 않음
+    result = name_resolver.resolve_drug(q, db)
+    return DrugSearchResponse(
+        status=result["status"],
+        item_seq=result.get("item_seq"),
+        item_name=result.get("item_name"),
+        candidates=result.get("candidates", [])[:3],
+    )
 
 
 def _qnt_text(qnt: Decimal | None) -> str | None:
