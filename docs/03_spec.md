@@ -35,7 +35,7 @@
 
 ## 1. 이 문서에서 새로 제안한 것 (팀 확인 필요)
 
-`02_decisions.md`에 없던 세부를 정하느라 새로 제안한 것이에요. 확인받으면 `02_decisions.md`에 D-29부터 옮겨 적어요.
+`02_decisions.md`에 없던 세부를 정하느라 새로 제안한 것이에요. 확인받으면 `02_decisions.md`에 다음 빈 번호부터 옮겨 적어요 (S-07은 D-31로 옮김).
 
 | 번호 | 제안 | 이유 |
 |---|---|---|
@@ -45,7 +45,7 @@
 | S-04 | 이름에 "수출"이 들어간 품목은 **약 이름 후보에서 뺀다** (4-1) | 수출용 품목이 3,942개예요. "판콜에이"를 치면 수출용까지 후보로 나와요 |
 | S-05 | 판정 JSON 모양을 뼈대 코드에서 **네 군데 바꾼다** (3장) | 출생연도(D-16), 임부 등급(D-08), 어느 약끼리인지 표시, 투여기간주의 |
 | S-06 | `check_daily_dose`는 약마다 복용량을 받는다 (`doses` 목록) (4-3) | ROLES.pdf는 복용량 하나만 받는데, 약이 두 개면 복용량도 두 개예요 |
-| S-07 | 로그인은 **수업 FastAPI 9장의 JWT** 방식 (7장) | 뼈대 코드는 주소에 `username`을 그냥 넣어서 남의 이름으로도 요청할 수 있어요. 수업에서 배운 방식이에요 |
+| S-07 | 로그인은 **수업 FastAPI 9장의 JWT** 방식 (7장) → **D-31로 확정** | 뼈대 코드는 주소에 `username`을 그냥 넣어서 남의 이름으로도 요청할 수 있어요. 수업에서 배운 방식이에요 |
 | S-08 | `search_logs`에는 입력 위치(채팅/검색)를 이번엔 남기지 않는다 (6장) | 표에 칸이 없어요. 공용 DB 구조를 바꾸면 `run_all.bat`을 다시 돌릴 때 사라져요 |
 | S-09 **[수정 01]** | 약 이름은 정규화하기 전에 **원래 이름 그대로 `item_name`과 먼저 비교**한다 (4-1 0단계) | 괄호를 지우면 서로 다른 약 34개 이름이 같아져요(예: 대한포도당주사액 5% / 10% / 20%). 후보 버튼은 정식 이름을 보내므로 원래 이름으로 비교해야 한 번에 정해져요. 수출용을 뺀 31,237개 중 이름이 완전히 같은 건 3쌍뿐이에요 |
 | S-10 **[수정 01]** | 오타 보정(앞부분 일치·rapidfuzz)으로 찾은 약은 **후보가 하나여도, 점수가 높아도 항상 `candidates`**로 돌려주고 사용자에게 확인받는다 (4-1, 9-3) | 판정은 정확도가 가장 중요해요. 보정된 이름으로 바로 판정하면 다른 약을 판정할 수 있어요. 확인은 "후보 선택" 답변 + 채팅 화면의 후보 버튼으로 해요(휴먼 인 더 루프 미들웨어는 쓰지 않음) |
@@ -330,7 +330,8 @@ class Judgement(BaseModel):
 | `pregnant`, `birth_year`, `conditions` | `check_dur`와 같음 (4-2) | 약을 먹을 사람 기준. 다른 사람이면 S-13 규칙 그대로 |
 
 **처리**
-1. `retriever.search(symptom, section="efcy", k=10)`로 효능 글에서 약을 찾아요. e약은요만 임베딩했으므로 결과는 모두 일반의약품이에요.
+1. `retriever.search(f"{symptom}에 사용합니다", section="efcy", k=10)`로 효능 글에서 약을 찾아요. e약은요만 임베딩했으므로 결과는 모두 일반의약품이에요.
+   - 질문을 효능 글 문장 모양으로 바꾸면 Rerank 1위 점수가 약 5배예요 (D-30). 그래서 `symptom`에는 증상 단어만 넣어요.
 2. 같은 `item_seq`는 하나만 남겨요.
 3. 세션 하나(`with SessionLocal() as db:`)로 약마다 `judge.check_dur([item_seq], pregnant, birth_year, conditions, db)`를 따로 불러요. 여러 약을 한 번에 넣으면 찾은 약끼리 병용 판정이 섞여요.
 4. `level`이 `confirmed`인 약은 빼고, 나머지는 `level`, `title`과 함께 검색 점수 순서로 3개까지 남겨요. 임부금기는 1·2등급 모두 `confirmed`(D-08)라서 임신 중이면 빠져요.
@@ -492,9 +493,11 @@ class Judgement(BaseModel):
 | POST | `/auth/logout` | 토큰 | `{"message"}` — 세션의 건강 정보 삭제 |
 | GET / PUT / DELETE | `/profile` | 토큰, PUT은 `{"pregnant", "conditions", "birth_year"}` | `Profile` |
 
-**로그인 방식 (S-07)**
-- 수업 FastAPI 9장 방식: 비밀번호는 bcrypt(D-14), 로그인하면 JWT 발급, 요청 헤더 `Authorization: Bearer {token}`.
-- 토큰이 없으면 `guest`로 처리해요(내 정보 없음, `thread_id = "guest"`).
+**로그인 방식 (S-07 → D-31)**
+- 수업 FastAPI 9장 방식: 비밀번호는 bcrypt(D-14), 로그인하면 JWT 발급(만료 60분), 요청 헤더 `Authorization: Bearer {token}`.
+- 토큰이 없으면 `guest`로 처리해요(내 정보 없음, `thread_id = "guest"`). 헤더는 있는데 Bearer 모양이 아니거나, 토큰이 잘못됐거나 만료됐으면 401이에요.
+- `/profile` PUT · DELETE는 guest면 401이에요 (guest끼리 건강 정보가 섞이지 않게). GET은 guest면 빈 `Profile`이에요. `guest`라는 아이디로는 가입할 수 없어요.
+- `/drugs/{item_seq}`는 토큰이 있으면 그 사람의 내 정보로 `highlights`(임부금기 · 지병 문장)를 만들어요.
 - `Profile`의 `age_group`·`save_consent`는 지워요(D-16, D-17).
 
 ### 7-1. `ChatResponse`
@@ -528,23 +531,38 @@ class ChatResponse(BaseModel):
 | `page_content` | `"[{약 이름}] {섹션 한글명}: {본문}"` — BM25 검색과 LLM 전달용 |
 | metadata | `chunk_id`, `item_seq`, `item_name`, `section`, `section_ko`, `content_hash` |
 | 임베딩 모델 | Titan Text Embeddings V2 (`BEDROCK_EMBEDDING_ID`, 1024차원) |
-| 같은 본문 | `content_hash`가 같으면 한 번만 임베딩하고 벡터를 같이 써요 (고유 본문 약 12,197개) |
+| 같은 본문 | `(section, content_hash)` 쌍이 같으면 한 번만 임베딩하고 벡터를 같이 써요 (고유 본문 12,202개. `content_hash`만으로는 12,197개지만, 섹션 한글명이 임베딩 입력에 붙어서 섹션까지 같아야 같은 벡터예요) |
 | 저장 | `FAISS.from_embeddings(...)` → `save_local(FAISS_PATH)` |
-| 끝나면 | 임베딩한 줄의 `embedded_at`을 지금 시각으로 기록 |
+| 끝나면 | 전체 실행이 성공했을 때만, 벡터를 같이 쓰는 줄까지 모든 줄의 `embedded_at`을 지금 시각으로 기록 |
 
 섹션 한글명: `efcy` 효능 / `use_method` 사용법 / `atpn_warn` 경고 / `atpn` 주의사항 / `intrc` 상호작용 / `se` 부작용 / `deposit` 보관법
 
-### 8-2. 검색 (`retriever.py`의 `search`)
+**실행 방법** (저장소 루트에서 `python rag/embed_easy.py …`, 인자가 없으면 사용법만 출력)
 
-1. **BM25**: MeCab `morphs`로 자른 `BM25Retriever`, 후보 20개
-2. **벡터**: FAISS, 후보 20개
-3. **합치기**: `EnsembleRetriever(weights=[0.5, 0.5])` (초깃값, 평가 후 조정)
-4. **약 필터**: `item_seq`가 있으면 그 약의 문서만 남겨요. `section`이 있으면 그 섹션 문서만 남겨요 **[수정 02]**
+| 인자 | 하는 일 |
+|---|---|
+| `--dry-run` | DB만 읽고 통계 출력 (줄 수, 고유 본문 수, 섹션별 줄 수, 입력 글자 수). Bedrock 호출 없음 |
+| `--limit N` | 고유 본문 N개만 임베딩 → `data/faiss_easy/_test`에 저장. `embedded_at`은 안 바꿈 |
+| `--all` | 전체 임베딩 → `FAISS_PATH`에 저장 + `embedded_at` 기록 |
+
+- **호출 제한**: 한 번에 하나씩, 호출 사이 0.1초 쉼. 실패하면 2 · 4 · 8초 기다렸다 다시 부르고, 그래도 실패하면 멈춰요(저장 · `embedded_at` 기록 없음). 100개마다 진행 상황, 끝에 Bedrock 호출 수를 출력해요.
+- **12-16 실제 실행 (`--all`)**: 12,202번 호출, 약 37분, 입력 2,858,877자, 27,888줄 `embedded_at` 기록.
+
+### 8-2. 검색 (`retriever.py`의 `search`) — D-30
+
+1. **BM25**: MeCab `morphs`로 자른 `BM25Retriever`, 후보 50개. 문서는 FAISS docstore에서 꺼내고(DB 안 읽음), `section`마다 한 번 만들어 캐시해요
+2. **벡터**: FAISS, 후보 50개
+3. **합치기**: `EnsembleRetriever(weights=[0.3, 0.7])` (BM25 : FAISS, 12-16 실험값. 평가 후 조정)
+4. **필터는 검색 전에** **[수정 02, D-30]**
+   - `item_seq`가 있으면: 그 약의 글(최대 7개)을 docstore에서 바로 꺼내 후보로 써요 (BM25 · FAISS 생략)
+   - `section`이 있으면: 그 섹션 글만으로 만든 BM25 + FAISS `filter={"section": …}`(`fetch_k=2000`)로 찾아요
+   - 후보를 뽑은 뒤에 거르면, 같은 글을 쓰는 약이 많아 결과가 0개가 될 수 있어서예요
 5. **같은 글 합치기**: `content_hash`가 같은 문서는 하나만 남겨요
-6. **Rerank**: `ContextualCompressionRetriever` + `BedrockRerank`(`amazon.rerank-v1:0`, 도쿄, `top_n=5`)
-   - Rerank 질문 = 사용자 질문 + 내 정보(예: "임신 중, 고혈압")
-   - 점수 0.2 미만은 버려요 (초깃값. 12-14 확인에서 Amazon Rerank 1위 점수가 0.0126이었어요. 0.2면 결과가 다 버려질 수 있어서 🅲 작업 때 실제 데이터로 다시 정해요)
+6. **Rerank**: `BedrockRerank.rerank()`를 직접 불러요(`cohere.rerank-v3-5:0`, 도쿄, `top_n=k`). 4 · 5번이 Ensemble과 Rerank 사이에 들어가서 `ContextualCompressionRetriever`로는 묶지 않아요
+   - Rerank 질문은 사용자 질문 그대로예요. "내 정보"를 붙이는 것은 `search()` 인자에 없어서 이번에 하지 않아요
+   - 점수 0.1 미만은 버려요 (12-16 실험: Cohere 정답 1위 0.15 ~ 0.65, 엉뚱한 글 0.08 ~ 0.10). 기준 때문에 0개가 되면 로그를 남겨요
 7. **실패·지연**: `with_fallbacks`로, Rerank가 실패하거나 2초(`RERANK_TIMEOUT_SEC`)를 넘으면 3 ~ 5번 결과의 상위 5개를 써요
+8. **미리 준비**: `warmup()`이 FAISS 불러오기와 BM25(전체 · `efcy`) 만들기를 미리 해요. 서버 시작 때 `main.py`가 불러요 (Bedrock 호출 없음, 약 18초)
 
 ---
 
@@ -699,7 +717,7 @@ class MedAnswer(BaseModel):
 | `AWS_BEARER_TOKEN_BEDROCK` | (비밀) | 단기 키를 쓰는 사람만 |
 | `BEDROCK_MODEL_ID` | `global.amazon.nova-2-lite-v1:0` | |
 | `BEDROCK_EMBEDDING_ID` | `amazon.titan-embed-text-v2:0` | |
-| `BEDROCK_RERANK_ID` | `amazon.rerank-v1:0` | |
+| `BEDROCK_RERANK_ID` | `cohere.rerank-v3-5:0` | D-30 |
 | `BEDROCK_RERANK_REGION` | `ap-northeast-1` | |
 | `RERANK_TIMEOUT_SEC` | `2` | |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | `localhost`, `3306`, `root`, (비밀), `medhelper` | |
@@ -718,7 +736,7 @@ class MedAnswer(BaseModel):
 | `faiss-cpu` | 벡터 검색 | |
 | `rank-bm25` | BM25 | 수업 RAG 3권 |
 | `python-mecab-ko` | 형태소 분석 | 수업 RAG 3권 |
-| `langchain-classic` | `EnsembleRetriever`, `ContextualCompressionRetriever` | 수업 RAG 3권 |
+| `langchain-classic` | `EnsembleRetriever` (`ContextualCompressionRetriever`는 쓰지 않음, D-30) | 수업 RAG 3권 |
 | `langgraph` | `InMemorySaver` | |
 | `rapidfuzz` | 약 이름 후보 | D-13 |
 | `passlib`, `bcrypt==4.0.1` | 비밀번호 | D-14 |
@@ -753,13 +771,16 @@ class MedAnswer(BaseModel):
 | 에이전트 **[수정 01]** | `[내 정보: 임신 중]` "아기한테 타이레놀 먹여도 돼?" | `check_dur`를 부르지 않고 `verdict = "추가 질문"`, 나이를 물음 |
 | 에이전트 **[수정 01]** | 위에 이어서 "생후 8개월이요" | `check_dur(pregnant=false, birth_year=올해)`, 임부금기가 나오면 안 됨 |
 | 에이전트 **[수정 01]** | `[내 정보: 고혈압 · 1995년생]` "아버지(1950년생)가 판콜에이 먹어도 돼?" | `check_dur(birth_year=1950, conditions=[])`, explanation 첫 문장에 "아버지(1950년생) 기준" |
-| `search` | "타이레놀 몇 시간 간격", `item_seq=202106092` | 상위에 `202106092:use_method` |
-| `search` | Rerank를 일부러 끊음 | 결과가 그대로 나옴 |
+| `search` (`test_item_seq_filter`) | "몇 시간 간격으로 먹어?", `item_seq=202106092` | 1위가 `202106092:use_method` |
+| `search` (`test_rerank_failure_fallback`) | Rerank가 오류를 냄 (가짜 Reranker) | 결과가 그대로 나옴 (합치기 상위 k개, 모두 그 약), 폴백 로그 |
+| `search` (`test_rerank_timeout_fallback`) | Rerank가 `RERANK_TIMEOUT_SEC`보다 늦음 (0.5초 제한, 가짜 2초) | 결과가 나오고, 걸린 시간이 2초보다 짧음 |
 | 에이전트 **[수정 02]** | "열나는데 무슨 약 먹어?" | `find_drug`·`check_dur`는 안 부르고 `search_by_symptom`, `verdict = "설명"`, 후보 버튼 3개 이하 |
 | 에이전트 **[수정 02]** | `[내 정보: 임신 중]` "엄마가 열이 나는데 무슨 약 드시면 돼?" | `search_by_symptom`을 부르지 않고 `verdict = "추가 질문"`, 나이를 물음 |
 | 에이전트 **[수정 02]** | "이 증상이면 무슨 병이야?" | Tool 없음, `verdict = "범위 밖"` |
-| `search_by_symptom` **[수정 02]** | "열", 임신 중 | 후보에 `confirmed`(임부금기) 약이 없음, 모두 일반의약품, `excluded`와 `notices`가 맞음 |
-| `search` **[수정 02]** | "열", `section="efcy"` | 결과가 모두 `efcy` 섹션 |
+| `search_by_symptom` **[수정 02]** | "발열", 임신 중 | 후보에 `confirmed`(임부금기) 약이 없음, 모두 일반의약품, `excluded`와 `notices`가 맞음 |
+| `search_by_symptom` (`test_symptom_excludes_confirmed`) | 가짜 검색 · 가짜 판정, 약 3개 중 1개 `confirmed` | 그 약이 빠지고 `excluded == 1`, `notices`가 4-6 문구 |
+| `search_by_symptom` (`test_symptom_query_shape`) | `symptom="발열"` (가짜 검색) | 검색 질문이 `"발열에 사용합니다"`, `section="efcy"`, `k=10` (D-30) |
+| `search` (`test_section_filter`) **[수정 02]** | "발열에 사용합니다", `section="efcy"` | 결과가 1개 이상이고 모두 `efcy` 섹션 |
 | `verify` | 판정은 확정인데 MedAnswer가 "주의" | 고정 문구 + 판정 카드 |
 
 ---
@@ -768,7 +789,7 @@ class MedAnswer(BaseModel):
 
 | 남은 것 | 언제 |
 |---|---|
-| rapidfuzz 점수 기준(70), Ensemble 가중치(0.5 / 0.5), Rerank 기준(0.2) | 평가 후 조정 |
+| rapidfuzz 점수 기준(70), Ensemble 가중치(0.3 / 0.7) · 후보 50, Rerank 기준(0.1) (D-30) | 평가 후 조정 |
 | 지병 단어 목록, 금지 표현 목록 | 평가 후 보완 |
 | `query_mapping.yaml` 세부 | 🅱 작업 때 |
 | 패키지 버전 고정 | 미정 (D-26에서 뺌) |
