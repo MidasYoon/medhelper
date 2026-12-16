@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from schemas.auth_schema import LoginRequest, LoginResponse, SignupRequest
 from services import auth_service
@@ -17,6 +17,6 @@ def login(req: LoginRequest) -> LoginResponse:
 
 
 @auth_router.post("/logout")
-def logout(username: str) -> dict:
+def logout(login_id: str = Depends(auth_service.get_login_id)) -> dict:
     """로그아웃 시 세션의 건강 정보 삭제"""
-    return auth_service.logout(username)
+    return auth_service.logout(login_id)

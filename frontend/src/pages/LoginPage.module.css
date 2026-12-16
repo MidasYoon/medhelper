@@ -26,6 +26,11 @@
   align-self: flex-start;
 }
 
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
 .row {
   display: flex;
   justify-content: space-between;
