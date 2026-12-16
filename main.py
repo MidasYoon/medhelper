@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import text
 
 from database.connection import engine
+from rag import retriever
 from routes.auth_route import auth_router
 from routes.chat_route import chat_router
 from routes.drug_route import drug_router
@@ -24,6 +25,10 @@ async def lifespan(app: FastAPI):
     with engine.connect() as conn:
         count = conn.execute(text("SELECT COUNT(*) FROM products")).scalar()
         print("products 행 수 : ", count)
+    # 첫 검색이 느리지 않게 FAISS·BM25 미리 준비 (서버 시작이 18초쯤 늦어짐)
+    print("=== 검색 준비 중 ===")
+    retriever.warmup()
+    print("=== 검색 준비 끝 ===")
     yield
     print("=== 서버 종료 ===")
 

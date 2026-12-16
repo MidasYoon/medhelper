@@ -65,8 +65,6 @@ class Candidate(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(description="예: 타이레놀이랑 판콜에이 같이 먹어도 돼?")
-    # TODO: 로그인 구현 후 토큰의 login_id 로 변경
-    username: str = Field("guest", description="thread_id 로 사용. 로그인 아이디")
 
 
 class ChatResponse(BaseModel):
