@@ -53,6 +53,7 @@ SYSTEM_PROMPT = """너는 복약 도우미다. 사용자가 함께 먹으려는 
 6. 설명이 필요하면 search_drug_info를 먼저 부른다. 약이 정해졌으면 item_seq도 넘긴다.
    결과가 "관련 설명을 찾지 못했어요"이거나, check_dur 결과의 drugs에서 그 약의 has_easy가 false이면 get_permit_text를 부른다.
 7. 약 찾기 질문이면 find_drug는 부르지 않고 search_by_symptom을 한 번 부른다.
+   - symptom에는 "발열", "두통", "속쓰림"처럼 증상 단어만 넣는다. "열나는데", "머리가 아파"처럼 문장으로 넣지 않는다.
    - search_by_symptom을 부른 뒤에는 다른 Tool을 부르지 않고 바로 답한다.
      사용자가 고르기 전에 후보 약을 find_drug, check_dur로 미리 확인하지 않는다.
    - pregnant, birth_year, conditions는 check_dur와 같은 규칙으로 넘긴다. 다른 사람인데 나이를 모르면 부르지 말고 먼저 나이를 물어본다.
