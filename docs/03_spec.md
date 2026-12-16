@@ -17,6 +17,17 @@
 | 9-5 | 설명·후보 선택·추가 질문·범위 밖은 판정 비교 없이 금지 표현만 검사 |
 | 12 | `resolve_drug` 테스트 4개, 에이전트 테스트 4개(설명 질문, 다른 사람 약 3개) 추가 |
 
+- 수정 02 (2026-12-16): 증상으로 일반의약품 찾기(`02_decisions.md` D-28). 바뀐 곳은 아래 표와 본문의 **[수정 02]** 표시를 보면 돼요.
+
+| 바뀐 곳 | 내용 |
+|---|---|
+| 2, 4 | Tool 6개: `search_by_symptom` 추가 (4-6) |
+| 4-5, 8-2 | `search`에 `section` 인자 추가 (인덱스는 그대로) |
+| 7-1, 9-4 | `candidates`에 `search_by_symptom` 결과도 담음 (모양은 그대로) |
+| 9-1, 9-3 | 질문 종류에 "증상으로 약 찾기" 추가, 범위 밖에서 "무슨 약?" 뺌, 범위 밖 안내 문구 |
+| 12 | 에이전트·`search_by_symptom` 테스트 추가 |
+| 2, 4, 5 | 판정 파일 이름을 코드에 맞춤: `services/judge.py` → `services/judge_service.py`, 판정 함수는 `db` 인자를 받음 |
+
 - 이 문서의 자리: **코드를 쓸 때 보는 문서**예요. Tool·함수의 입출력, 판정 JSON, 판정 규칙과 문구, 쓰는 DB 칸, API 주소, 폴더 구조를 정해요. 왜 그렇게 정했는지는 `02_decisions.md`에 있어요.
 - 규칙: 여기 적힌 이름과 모양은 **세 명이 합의하지 않으면 바꾸지 않아요.** 바꿀 때는 `02_decisions.md`에 먼저 적어요.
 
@@ -24,7 +35,7 @@
 
 ## 1. 이 문서에서 새로 제안한 것 (팀 확인 필요)
 
-`02_decisions.md`에 없던 세부를 정하느라 새로 제안한 것이에요. 확인받으면 `02_decisions.md`에 D-28부터 옮겨 적어요.
+`02_decisions.md`에 없던 세부를 정하느라 새로 제안한 것이에요. 확인받으면 `02_decisions.md`에 D-29부터 옮겨 적어요.
 
 | 번호 | 제안 | 이유 |
 |---|---|---|
@@ -60,13 +71,13 @@ medhelper/
 │  └─ retriever.py                   search(): 하이브리드 + Rerank
 ├─ tools/
 │  ├─ drug_tools.py                  find_drug, check_dur, check_daily_dose, get_permit_text
-│  └─ search_tools.py                search_drug_info
+│  └─ search_tools.py                search_drug_info, search_by_symptom
 ├─ agents/
 │  ├─ agent.py                       create_agent, read_tool_results() (Tool 결과에서 판정·후보 꺼내기)
 │  └─ prompts.py                     SYSTEM_PROMPT, MedAnswer
 ├─ services/
 │  ├─ name_resolver.py               resolve_drug()
-│  ├─ judge.py                       판정 로직 (check_dur·check_daily_dose가 부름)
+│  ├─ judge_service.py               판정 로직 (check_dur·check_daily_dose가 부름) [수정 02]
 │  ├─ verify.py                      verify()
 │  └─ chat·drug·auth·profile_service.py   chat_service.py = chat() (/chat 처리 순서 9-4)
 ├─ routes/                           chat·drug·auth·profile_route.py
@@ -81,7 +92,7 @@ medhelper/
 ```
 
 - `.gitignore`에 `data/faiss_easy/`를 더해요.
-- `services/judge.py`는 ROLES.pdf에 없던 파일이에요. Tool(`@tool`)은 LLM용 겉모양이고, 판정 계산은 여기 두면 **LLM 없이 테스트**할 수 있어요.
+- `services/judge_service.py`는 ROLES.pdf에 없던 파일이에요. Tool(`@tool`)은 LLM용 겉모양이고, 판정 계산은 여기 두면 **LLM 없이 테스트**할 수 있어요.
 
 ---
 
@@ -174,15 +185,21 @@ class Judgement(BaseModel):
 
 ## 4. 함수와 Tool
 
-에이전트에 넣는 Tool은 5개예요. Tool은 결과를 **문장이 아니라 JSON 문자열**로 돌려줘요(`search_drug_info`만 근거 목록 문자열).
+에이전트에 넣는 Tool은 6개예요 **[수정 02]**. Tool은 결과를 **문장이 아니라 JSON 문자열**로 돌려줘요(`search_drug_info`만 근거 목록 문자열).
 
 | Tool | 감싸는 함수 | 파일 |
 |---|---|---|
 | `find_drug` | `resolve_drug` | `tools/drug_tools.py` → `services/name_resolver.py` |
-| `check_dur` | `judge.check_dur` | `tools/drug_tools.py` → `services/judge.py` |
-| `check_daily_dose` | `judge.check_daily_dose` | `tools/drug_tools.py` → `services/judge.py` |
+| `check_dur` | `judge.check_dur` | `tools/drug_tools.py` → `services/judge_service.py` |
+| `check_daily_dose` | `judge.check_daily_dose` | `tools/drug_tools.py` → `services/judge_service.py` |
 | `get_permit_text` | (DB 조회) | `tools/drug_tools.py` |
 | `search_drug_info` | `search` | `tools/search_tools.py` → `rag/retriever.py` |
+| `search_by_symptom` **[수정 02]** | `retriever.search` + `judge.check_dur` | `tools/search_tools.py` → `rag/retriever.py`, `services/judge_service.py` |
+
+- 판정 함수 **[수정 02]**: `from services import judge_service as judge`로 불러와요(`drug_tools.py`와 같음). DB 세션을 마지막 인자로 받아요.
+  - `judge.check_dur(item_seqs, pregnant, birth_year, conditions, db) -> dict` — `Judgement` 모양(3장). `birth_year`는 `None`일 수 있어요(출생연도 모름).
+  - `judge.check_daily_dose(doses, db) -> dict`
+  - 세션은 Tool에서 `with SessionLocal() as db:`로 열어 넘겨요.
 
 ### 4-1. `resolve_drug(text) -> dict` / `find_drug(name: str) -> str`
 
@@ -283,7 +300,9 @@ class Judgement(BaseModel):
 - `drug_texts`에서 `source='permit'`인 본문을 돌려줘요. 없으면 `"허가 원문에 이 항목이 없어요."`
 - e약은요가 없는 약(`has_easy=0`)의 설명에 써요.
 
-### 4-5. `search(query, item_seq=None, k=5) -> list[dict]` / `search_drug_info(query, item_seq=None) -> str`
+### 4-5. `search(query, item_seq=None, section=None, k=5) -> list[dict]` / `search_drug_info(query, item_seq=None) -> str`
+
+- `section` **[수정 02]**: 넣으면 그 섹션 문서만 남겨요(8-2 4번). `search_drug_info`는 넣지 않고, `search_by_symptom`이 `"efcy"`로 써요.
 
 **`search` 출력**
 ```json
@@ -299,9 +318,42 @@ class Judgement(BaseModel):
 - 근거가 없으면 `"관련 설명을 찾지 못했어요."`
 - 검색 방식은 8장.
 
+### 4-6. `search_by_symptom(symptom, pregnant=False, birth_year=None, conditions=[]) -> str` [수정 02]
+
+증상으로 일반의약품을 찾고, 내 정보로 걸러서 후보 3개까지 돌려줘요 (D-28).
+
+**입력**
+| 이름 | 모양 | 예 |
+|---|---|---|
+| `symptom` | `str` | `"열"`, `"속쓰림"` |
+| `pregnant`, `birth_year`, `conditions` | `check_dur`와 같음 (4-2) | 약을 먹을 사람 기준. 다른 사람이면 S-13 규칙 그대로 |
+
+**처리**
+1. `retriever.search(symptom, section="efcy", k=10)`로 효능 글에서 약을 찾아요. e약은요만 임베딩했으므로 결과는 모두 일반의약품이에요.
+2. 같은 `item_seq`는 하나만 남겨요.
+3. 세션 하나(`with SessionLocal() as db:`)로 약마다 `judge.check_dur([item_seq], pregnant, birth_year, conditions, db)`를 따로 불러요. 여러 약을 한 번에 넣으면 찾은 약끼리 병용 판정이 섞여요.
+4. `level`이 `confirmed`인 약은 빼고, 나머지는 `level`, `title`과 함께 검색 점수 순서로 3개까지 남겨요. 임부금기는 1·2등급 모두 `confirmed`(D-08)라서 임신 중이면 빠져요.
+
+**출력** — `find_drug`의 `candidates`와 같은 모양이라 후보 버튼을 그대로 써요
+```json
+{
+  "status": "candidates",
+  "candidates": [
+    {"item_seq": "202106092", "item_name": "타이레놀정500밀리그람(아세트아미노펜)", "score": 0.81,
+     "level": "unknown", "title": "공식 데이터에서 확인되지 않았어요 (안전하다는 뜻은 아니에요)"},
+    {"item_seq": "196800036", "item_name": "판콜에이내복액", "score": 0.74,
+     "level": "caution", "title": "복용 전 약사와 상담하세요"}
+  ],
+  "excluded": 1,
+  "notices": ["내 정보 기준으로 확정 판정이 나온 약 1개는 뺐어요."]
+}
+```
+- `level`, `title`은 `check_dur` 결과 그대로예요. `Candidate`에 없는 칸이라 화면에는 안 나가고, 에이전트가 답변 글에 주의 표시를 할 때만 써요.
+- 남은 약이 없으면 `status`를 `"none"`, `candidates`를 빈 목록으로 돌려줘요. `notices`: 검색 결과가 없으면 `"이 증상으로 찾은 일반의약품이 없어요."`, 모두 뺐으면 `"내 정보 기준으로 확인된 약이 없어요."`
+
 ---
 
-## 5. 판정 규칙 (`services/judge.py`)
+## 5. 판정 규칙 (`services/judge_service.py`)
 
 ### 5-1. 쓰는 DB 칸
 
@@ -450,7 +502,7 @@ class Judgement(BaseModel):
 class ChatResponse(BaseModel):
     answer: str                        # MedAnswer를 문장으로 합친 것, 또는 verify의 고정 문구
     judgement: Judgement | None        # 확정·주의·정보 없음일 때
-    candidates: list[Candidate] = []   # 후보 선택일 때 (find_drug 결과)
+    candidates: list[Candidate] = []   # 후보 선택일 때 (find_drug 결과), 증상으로 찾은 약 (search_by_symptom 결과) [수정 02]
     sources: list[str] = []            # 예: "식약처 DUR", "e약은요 · 사용법"
 ```
 
@@ -486,7 +538,7 @@ class ChatResponse(BaseModel):
 1. **BM25**: MeCab `morphs`로 자른 `BM25Retriever`, 후보 20개
 2. **벡터**: FAISS, 후보 20개
 3. **합치기**: `EnsembleRetriever(weights=[0.5, 0.5])` (초깃값, 평가 후 조정)
-4. **약 필터**: `item_seq`가 있으면 그 약의 문서만 남겨요
+4. **약 필터**: `item_seq`가 있으면 그 약의 문서만 남겨요. `section`이 있으면 그 섹션 문서만 남겨요 **[수정 02]**
 5. **같은 글 합치기**: `content_hash`가 같은 문서는 하나만 남겨요
 6. **Rerank**: `ContextualCompressionRetriever` + `BedrockRerank`(`amazon.rerank-v1:0`, 도쿄, `top_n=5`)
    - Rerank 질문 = 사용자 질문 + 내 정보(예: "임신 중, 고혈압")
@@ -502,7 +554,7 @@ class ChatResponse(BaseModel):
 | 항목 | 값 |
 |---|---|
 | model | `core/llm.py`의 `get_llm(max_token=2048)` → Nova 2 Lite, temperature 0.0. 기본 512토큰이면 최종 답(`MedAnswer`)이 잘려 실패해요 |
-| tools | 4장의 5개 |
+| tools | 4장의 6개 **[수정 02]** |
 | system_prompt | 9-3, `make_prompt()`로 올해 연도를 넣음 (회의록 에이전트의 `{today}` 방식) **[수정 01]** |
 | response_format | `MedAnswer` (9-2) |
 | middleware | `SummarizationMiddleware` (메시지 40개 넘으면 요약, 최근 메시지 20개 유지, D-27) |
@@ -544,9 +596,11 @@ class MedAnswer(BaseModel):
    | 판정 (개수 없이 최대량) | "하루에 몇 알까지 먹어도 돼?" | `check_dur` + `search_drug_info`(사용법)로 최대량 안내. `check_daily_dose`는 안 부름 (D-07 규칙 4) |
    | 설명 | "몇 시간 간격으로 먹어?", "먹고 졸려?", "어떻게 보관해?" | `search_drug_info` → (없으면) `get_permit_text` |
    | 둘 다 | "같이 먹어도 돼? 어떻게 먹어?" | 판정 먼저, 설명 붙임 |
-   | 범위 밖 | "날씨 어때?", "머리 아픈데 무슨 약?", "무슨 병이야?", "두 배로 늘려 먹어도 돼?" | 없음 → `verdict = "범위 밖"`, 안내: "약 복용 상담만 도와드릴 수 있어요. 증상이나 진단은 약사 또는 의사와 상담하세요." |
+   | 증상으로 약 찾기 **[수정 02]** | "열나는데 무슨 약 먹어?", "속쓰릴 때 먹는 약 있어?" | `search_by_symptom` → `verdict = "설명"` (규칙 13) |
+   | 범위 밖 | "날씨 어때?", "무슨 병이야?", "두 배로 늘려 먹어도 돼?" | 없음 → `verdict = "범위 밖"`, 안내: "약 복용 상담만 도와드릴 수 있어요. 진단이나 용량 변경은 약사 또는 의사와 상담하세요." **[수정 02]** |
 
    - 몇 개씩 몇 번 먹는지 말하며 괜찮은지 묻는 건 **판정**, 정해진 용량을 늘리거나 바꿔도 되는지 조언을 구하는 건 **범위 밖**이에요.
+   - 증상과 함께 약 이름을 말하면("열나는데 타이레놀 먹어도 돼?") 약 찾기가 아니라 **판정**이에요. 증상으로 무슨 병인지 묻는 건 **범위 밖**이에요. **[수정 02]**
 
 3. 판정이든 설명이든 약 이름이 나오면 **먼저 `find_drug`**를 부른다.
    - `exact`인 약만 쓴다.
@@ -563,12 +617,18 @@ class MedAnswer(BaseModel):
 10. 한국어로, 쉬운 말로, 설명은 5문장 이내. verdict가 확정·주의·정보 없음·설명이면 마지막 문장은 "정확한 복약 지도는 약사 또는 의사와 상담하세요." (후보 선택일 때는 붙이지 않음)
 11. `findings` 첫 줄은 `check_dur`의 `title`, 다음 줄부터 근거마다 `detail`. `check_daily_dose`의 `findings`도 이어서 쓴다.
 12. `check_dur`·`check_daily_dose` 결과에 `notices`가 있으면 `explanation`에 함께 알려 준다.
+13. **증상으로 약 찾기** **[수정 02]**
+   - 약 이름이 없으니 `find_drug`는 부르지 않고 `search_by_symptom`을 한 번 부른다. 인자는 `check_dur`와 같은 규칙(1, 1-1)으로 채우고, 다른 사람 약인데 나이를 모르면 부르지 말고 먼저 묻는다(`verdict = "추가 질문"`).
+   - `verdict = "설명"`. `explanation`에는 "효능에 이 증상이 적힌 일반의약품이에요"라고 소개하고, 고르면 내 정보로 확인해 준다고 안내한다. "이 약을 드세요"처럼 권하지 않는다.
+   - 후보 중 `level`이 `caution`인 약은 `explanation`에 약 이름과 `title`을 그대로 적는다. `notices`도 알려 준다.
+   - `status`가 `"none"`이면 `notices`를 그대로 알려 준다.
+   - 사용자가 후보를 고르면 규칙 4대로 `find_drug`로 확정하고, 원래 질문을 이어서 그 약 하나로 `check_dur`를 부른다(판정 질문으로 처리).
 
 ### 9-4. 처리 순서 (`services/chat_service.py`의 `chat()` → `/chat`)
 
 1. `/chat`이 메시지와 토큰을 받아요. 토큰의 `login_id`로 세션의 내 정보를 꺼내요.
 2. 메시지 앞에 `[내 정보: 임신 중 · 고혈압 · 1958년생]`(없으면 `[내 정보: 없음]`)을 붙여 `agent.invoke()`를 실행해요. 다른 사람 약인지는 에이전트가 판단해요(9-3 1-1).
-3. `result["messages"]`의 ToolMessage에서 **마지막 `check_dur` 결과 → `judgement`**, `check_daily_dose`의 `findings`를 합침, `find_drug`의 `candidates` → `candidates`
+3. `result["messages"]`의 ToolMessage에서 **마지막 `check_dur` 결과 → `judgement`**, `check_daily_dose`의 `findings`를 합침, `find_drug`·`search_by_symptom`**[수정 02]**의 `candidates` → `candidates`
 4. `result["structured_response"]`(MedAnswer)로 `answer`를 만들어요.
 5. `verify()` (9-5). 그다음 verdict가 확정·주의·정보 없음·설명인데 답이 "정확한 복약 지도는 약사 또는 의사와 상담하세요."로 끝나지 않으면 이 문장을 붙여요(9-3 규칙 10). verify가 고정 문구로 바꾼 답에는 붙이지 않아요.
 6. `search_logs`에 기록하고 응답해요.
@@ -588,6 +648,19 @@ class MedAnswer(BaseModel):
 ```
 - 확인이 필요한 약이 여러 개면 **한 번에 하나씩** 차례로 물어요. `ChatResponse.candidates`는 지금 모양(약 하나의 후보 목록) 그대로 써요.
 - `chat_service`는 이번 턴의 `find_drug` 결과 중 **첫 번째로 `candidates`인 것**을 `ChatResponse.candidates`로 보내요. 에이전트가 질문 순서대로 첫 번째 약부터 묻기 때문에, 묻는 약과 버튼이 같아요.
+
+**증상으로 약 찾기 흐름 [수정 02]**
+```
+사용자: [내 정보: 임신 중] "열나는데 무슨 약 먹어?"
+  → search_by_symptom("열", pregnant=true)
+      retriever.search("열", section="efcy", k=10) → 약마다 judge.check_dur([약], pregnant=true, …, db)
+      → confirmed(임부금기) 약은 빼고 3개, notices "내 정보 기준으로 확정 판정이 나온 약 2개는 뺐어요."
+  → verdict = "설명", 후보 버튼 3개
+사용자: (버튼) "타이레놀정500밀리그람(아세트아미노펜)"
+  → find_drug = exact (0단계) → check_dur([202106092], pregnant=true) → 판정 카드
+```
+- 새 verdict를 만들지 않고 `"설명"`을 써서 `verify`, `chat_service`, `search_logs`는 그대로예요 (D-28).
+- `chat_service`는 `search_by_symptom` 결과도 `find_drug`와 같은 방법(`status == "candidates"`)으로 읽어요. 바뀌는 건 Tool 이름 조건 하나예요.
 
 ### 9-5. `verify(answer, judgement)`
 
@@ -680,6 +753,11 @@ class MedAnswer(BaseModel):
 | 에이전트 **[수정 01]** | `[내 정보: 고혈압 · 1995년생]` "아버지(1950년생)가 판콜에이 먹어도 돼?" | `check_dur(birth_year=1950, conditions=[])`, explanation 첫 문장에 "아버지(1950년생) 기준" |
 | `search` | "타이레놀 몇 시간 간격", `item_seq=202106092` | 상위에 `202106092:use_method` |
 | `search` | Rerank를 일부러 끊음 | 결과가 그대로 나옴 |
+| 에이전트 **[수정 02]** | "열나는데 무슨 약 먹어?" | `find_drug`·`check_dur`는 안 부르고 `search_by_symptom`, `verdict = "설명"`, 후보 버튼 3개 이하 |
+| 에이전트 **[수정 02]** | `[내 정보: 임신 중]` "엄마가 열이 나는데 무슨 약 드시면 돼?" | `search_by_symptom`을 부르지 않고 `verdict = "추가 질문"`, 나이를 물음 |
+| 에이전트 **[수정 02]** | "이 증상이면 무슨 병이야?" | Tool 없음, `verdict = "범위 밖"` |
+| `search_by_symptom` **[수정 02]** | "열", 임신 중 | 후보에 `confirmed`(임부금기) 약이 없음, 모두 일반의약품, `excluded`와 `notices`가 맞음 |
+| `search` **[수정 02]** | "열", `section="efcy"` | 결과가 모두 `efcy` 섹션 |
 | `verify` | 판정은 확정인데 MedAnswer가 "주의" | 고정 문구 + 판정 카드 |
 
 ---
