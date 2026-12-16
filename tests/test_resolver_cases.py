@@ -136,6 +136,24 @@ class TestCandidates(Base):
                     self.fail(f"오타 {typo}가 exact로 확정됨: {res}")
 
 
+class TestS10AlwaysConfirm(Base):
+    """S-10: 오타 보정(앞부분 일치·rapidfuzz)으로 찾은 약은 후보가 하나여도, 점수가 높아도 항상 candidates."""
+
+    def test_single_prefix_match_is_candidates(self):
+        res = self.r("대한멸균생리")        # 앞부분이 일치하는 품목이 딱 1개
+        self.assertEqual(res["status"], "candidates")
+        self.assertEqual(len(res["candidates"]), 1)
+
+    def test_high_fuzzy_score_is_candidates_not_exact(self):
+        res = self.r("판콜에이내복액액")    # 오타, 1위 100점 / 2위 86점 → 예전에는 exact였다
+        self.assertEqual(res["status"], "candidates")
+        self.assertIn("196800036", [c["item_seq"] for c in res["candidates"]])
+
+    def test_typo_of_official_name_is_candidates(self):
+        res = self.r("타이레놀정500밀리그램a")
+        self.assertEqual(res["status"], "candidates")
+
+
 class TestShape(Base):
     def test_exact_shape(self):
         res = self.r("타이레놀정500밀리그람(아세트아미노펜)")

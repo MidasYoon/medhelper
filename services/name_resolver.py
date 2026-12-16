@@ -7,7 +7,7 @@ from database.drug_db import search, all_drugs
 from models.drug_model import Product
 from sqlalchemy import select
 
-_NAMES: dict[str, str] = {} # 정규화 이름
+_NAMES: dict[str, str] = {} # 정규화한 이름
 _ORIG: dict[str, str] = {} # DB 상의 원래 이름
 
 _ALIASES: dict[str, str] = {} # 별칭명, item_seq
@@ -15,25 +15,22 @@ _CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "aliases.csv"
 
 def resolve_drug(name: str, db: Session) -> dict:
     name_norm = normalize(name) #정규화
-    if not name_norm:   # 빈 입력·공백·괄호만 있는 입력은 찾을 수 없음 ("" 는 모든 이름의 앞부분과 일치해 버린다)
+    if not name_norm:   # 빈 입력·공백·괄호만 있는 입력은 찾을 수 없음
         return {"status": "fail", "candidates": []}
-    print(name_norm)
     names = _load_names(db)
     aliases  = load_aliases()
 
-    # 0단계: 정규화 전 원래 이름(앞뒤 공백만 제거)이 item_name과 정확히 같은 품목 (S-09)
+    # 0단계: 정규화 전 원래 이름이 item_name과 정확히 같은 품목 
     raw = name.strip()
     same = [s for s in names if _ORIG[s] == raw]
     if len(same) == 1:
         return {"status": "exact", "item_seq": same[0], "item_name": _ORIG[same[0]], "candidates": []}
-    if len(same) >= 2:   # 이름이 완전히 같은 품목이 여러 개(3쌍)
+    if len(same) >= 2:   # 이름이 완전히 같은 품목이 여러 개
         return {"status": "candidates", "candidates": [
             {"item_seq": s, "item_name": _ORIG[s], "score": 100.0} for s in same[:3]]}
 
-    if name_norm in aliases :
+    if name_norm in aliases and aliases[name_norm] in _ORIG:   # 별칭 번호가 DB에 없으면 건너뜀
         item_seq = aliases[name_norm]
-        print(item_seq)
-
         return {"status": "exact", "item_seq": item_seq, "item_name":_ORIG[item_seq], "candidates": []}
 
     exact = [s for s, n in names.items() if n == name_norm]
@@ -48,7 +45,7 @@ def resolve_drug(name: str, db: Session) -> dict:
             "item_name": _ORIG[item_seq],
             "candidates": [],
         }
-    elif len(starts) >= 2 : #db이름이 정규화 이름으로 시작하는게 2개 이상
+    elif len(starts) >= 1 : #db이름이 정규화 이름으로 시작하는게 1개 이상 (1개여도 candidates)
         result = {
             "status": "candidates",
             "candidates": [
@@ -63,10 +60,7 @@ def resolve_drug(name: str, db: Session) -> dict:
 
         if not matches:
             result = {"status": "fail", "candidates": []}
-        elif matches[0][1]>= 90 and (len(matches) == 1 or matches[1][1] < 90):
-            item_seq = matches[0][2]
-            result = {"status" : "exact", "item_seq": item_seq, "item_name": _ORIG[item_seq], "candidates": []}
-        else:
+        else:   # 점수가 높아도, 1개여도 항상 candidates 
             result = {"status": "candidates", "candidates": [
                 {"item_seq": m[2], "item_name": _ORIG[m[2]], "score":m[1]}
                 for m in matches ]}
