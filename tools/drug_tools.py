@@ -2,6 +2,10 @@ import json
 
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
+from database.connection import SessionLocal 
+from services.name_resolver import resolve_drug
+from services import judge_service as judge
+from database.drug_db import get_drug_texts
 
 # 판정 로직 구현 전까지 임시 결과 반환
 _SAMPLE_FIND = {
@@ -55,8 +59,9 @@ def find_drug(name: str) -> str:
     status 가 exact 인 약만 쓴다. candidates 이면 후보가 1개여도 판정·설명하지 말고 후보를 물어보고,
     fail 이면 약 이름을 다시 물어본다."""
     print("[TOOL 호출] find_drug")
-    # TODO: resolve_drug() 연결
-    return json.dumps(_SAMPLE_FIND, ensure_ascii=False)
+    with SessionLocal() as db:
+        drug = resolve_drug(name, db)
+    return json.dumps(drug, ensure_ascii=False)
 
 
 @tool
@@ -78,7 +83,9 @@ def check_dur(
     결과는 판정 JSON 이며 title, detail 문구는 바꾸지 않고 그대로 쓴다."""
     print("[TOOL 호출] check_dur")
     # TODO: judge.check_dur() 연결
-    return json.dumps(_SAMPLE_JUDGEMENT, ensure_ascii=False)
+    with SessionLocal() as db:
+        result = judge.check_dur(item_seqs, pregnant, birth_year, conditions, db)
+    return json.dumps(result, ensure_ascii=False)
 
 
 @tool
@@ -87,7 +94,9 @@ def check_daily_dose(doses: list[DoseItem]) -> str:
     사용자가 개수·횟수를 말했을 때만 부른다."""
     print("[TOOL 호출] check_daily_dose")
     # TODO: judge.check_daily_dose() 연결
-    return json.dumps(_SAMPLE_DAILY_DOSE, ensure_ascii=False)
+    with SessionLocal() as db:
+        result = judge.check_daily_dose(doses, db)
+    return json.dumps(result, ensure_ascii=False)
 
 
 @tool
@@ -97,4 +106,6 @@ def get_permit_text(item_seq: str, section: str) -> str:
     section: efcy(효능) / use_method(용법) / atpn(주의사항, 일반의약품만. 전문의약품은 없음)"""
     print("[TOOL 호출] get_permit_text")
     # TODO: drug_texts 허가 원문 조회
-    return "허가 원문 예시: 이 약은 고지혈증 치료에 사용합니다."
+    with SessionLocal() as db:
+        body = get_drug_texts(item_seq, section, db)
+        return body if body else "허가 원문에 이 항목이 없어요."
