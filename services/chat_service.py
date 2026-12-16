@@ -31,8 +31,8 @@ def chat(req: ChatRequest) -> ChatResponse:
         return ChatResponse(answer=TOO_LONG_ANSWER)
 
     message = f"{_profile_line(req.username)}\n{question}"
-    # 사용자별 대화 기록을 이어서 씀
-    config = {"configurable": {"thread_id": req.username}}
+    # 사용자별 대화 기록을 이어서 씀, Tool 반복 호출은 50단계까지
+    config = {"configurable": {"thread_id": req.username}, "recursion_limit": 50}
 
     # 에이전트·Tool 결과 처리 중 오류가 나면 안내 문구로 응답
     try:
