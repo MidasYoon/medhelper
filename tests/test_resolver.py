@@ -55,8 +55,7 @@ class TestResolveDrug(unittest.TestCase):
         self.assertEqual(len(r["candidates"]), 1)
 
     def test_name_that_is_a_real_product(self):
-        # DB에 이름이 정확히 "활명수"인 품목(195700020)이 따로 있다.
-        # 스펙 12장은 "활명수" → 198900667(까스활명수큐액)이라 했지만, 실제 품목이 있으면 그 품목이 맞다.
+        # 활명수는 정식 이름 품목(195700020)이 따로 있다
         r = self.resolve("활명수")
         self.assertEqual(r["status"], "exact")
         self.assertEqual(r["item_seq"], "195700020")
