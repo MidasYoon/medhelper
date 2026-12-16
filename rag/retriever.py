@@ -5,6 +5,7 @@ BM25 + FAISS → EnsembleRetriever(0.5/0.5) → 필터 → content_hash 합치�
 
 import logging
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from functools import lru_cache
@@ -165,6 +166,15 @@ def _fallback(inputs: dict) -> list[dict]:
 
 
 _rerank_chain = RunnableLambda(_rerank).with_fallbacks([RunnableLambda(_fallback)])
+
+
+def warmup() -> None:
+    # 서버 켤 때 한 번: FAISS 불러오기 + BM25 만들기 (첫 검색이 20초 넘게 걸려서). Bedrock 호출 없음
+    started = time.time()
+    _store()
+    _bm25(None)
+    _bm25("efcy")
+    logger.info("검색 준비 끝: %.1f초 (FAISS 문서 %d개)", time.time() - started, _store().index.ntotal)
 
 
 def search(query: str, item_seq: str | None = None, section: str | None = None, k: int = 5) -> list[dict]:
