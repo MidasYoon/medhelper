@@ -25,7 +25,7 @@ CANDIDATE_K = 50  # BM25 · FAISS 후보 수 (각각)
 ENSEMBLE_WEIGHTS = [0.3, 0.7]  # BM25, FAISS (12-16 실험 S3)
 SECTION_FETCH_K = 2000  # section 필터 때 FAISS 가 먼저 가져올 수 (필터 뒤 후보를 채우려고)
 # 12-16 실험: Cohere 정답 1위 0.15 ~ 0.65, 엉뚱한 글 0.08 ~ 0.10 → 0.1
-RERANK_MIN_SCORE = 0.1  # 이 점수 미만은 버림
+RERANK_MIN_SCORE = 0.1  # 이 점수 미만은 버림, item_seq 없을 때만 (D-33)
 RRF_C = 60  # 폴백 점수 = 1 / (RRF_C + 순위). EnsembleRetriever 기본 c 와 같음
 
 SECTIONS = ("efcy", "use_method", "atpn_warn", "atpn", "intrc", "se", "deposit")
@@ -150,11 +150,12 @@ def _rerank(inputs: dict) -> list[dict]:
     # ranked = [{"index": 후보 번호, "relevance_score": 점수}, ...] 점수 높은 순
 
     logger.info("Rerank 점수 (기준 적용 전): %s", [(docs[r["index"]].metadata["chunk_id"], round(r["relevance_score"], 4)) for r in ranked])
-    kept = [r for r in ranked if r["relevance_score"] >= RERANK_MIN_SCORE]
+    min_score = inputs["min_score"]
+    kept = [r for r in ranked if r["relevance_score"] >= min_score]
     if ranked and not kept:
         logger.warning(
             "Rerank 기준(%.2f) 때문에 결과 0개 (최고 점수 %.4f, 질문: %s)",
-            RERANK_MIN_SCORE, ranked[0]["relevance_score"], query,
+            min_score, ranked[0]["relevance_score"], query,
         )
     return [_to_result(docs[r["index"]], r["relevance_score"]) for r in kept]
 
@@ -196,4 +197,5 @@ def search(query: str, item_seq: str | None = None, section: str | None = None, 
     if not docs:
         return []
 
-    return _rerank_chain.invoke({"query": query, "docs": docs, "k": k})
+    min_score = 0.0 if item_seq is not None else RERANK_MIN_SCORE  # 약 번호 검색은 기준 없음 (D-33)
+    return _rerank_chain.invoke({"query": query, "docs": docs, "k": k, "min_score": min_score})
