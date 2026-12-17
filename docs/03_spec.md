@@ -28,6 +28,17 @@
 | 12 | 에이전트·`search_by_symptom` 테스트 추가 |
 | 2, 4, 5 | 판정 파일 이름을 코드에 맞춤: `services/judge.py` → `services/judge_service.py`, 판정 함수는 `db` 인자를 받음 |
 
+- 수정 03 (2026-12-17): 에이전트 답을 Tool 결과로 바로잡기(`02_decisions.md` D-32). 바뀐 곳은 아래 표와 본문의 **[수정 03]** 표시를 보면 돼요.
+
+| 바뀐 곳 | 내용 |
+|---|---|
+| 2 | `tests/test_agent.py`, `eval/agent_eval.py` 추가 |
+| 9-1 | 미들웨어 `stop_repeat` 추가, 반복 한도 50단계 |
+| 9-3 | 처리 순서 0번(나이 먼저), 약 이름은 그대로 넘기기, `symptom`은 증상 단어만 |
+| 9-4 | Tool 결과로 답을 바로잡는 규칙 (후보 · 증상 · 나이 · 판정 단계) |
+| 9-5 | 금지 표현에 "안전한" 추가 |
+| 12 | 에이전트 단위 테스트 · 평가 추가 |
+
 - 이 문서의 자리: **코드를 쓸 때 보는 문서**예요. Tool·함수의 입출력, 판정 JSON, 판정 규칙과 문구, 쓰는 DB 칸, API 주소, 폴더 구조를 정해요. 왜 그렇게 정했는지는 `02_decisions.md`에 있어요.
 - 규칙: 여기 적힌 이름과 모양은 **세 명이 합의하지 않으면 바꾸지 않아요.** 바꿀 때는 `02_decisions.md`에 먼저 적어요.
 
@@ -87,8 +98,8 @@ medhelper/
 │  ├─ aliases.csv                    약 별칭 (예: 까스활명수 → 198900667)
 │  ├─ condition_keywords.yaml        지병 → 찾을 단어 (5-4)
 │  └─ faiss_easy/                    FAISS 인덱스 (git에 안 올림)
-├─ tests/                            test_judge.py, test_resolver.py, test_retriever.py
-└─ eval/                             평가셋, 평가 스크립트
+├─ tests/                            test_judge.py, test_resolver.py, test_retriever.py, test_agent.py [수정 03]
+└─ eval/                             평가셋, 평가 스크립트, agent_eval.py (에이전트 Tool 호출 평가) [수정 03]
 ```
 
 - `.gitignore`에 `data/faiss_easy/`를 더해요.
@@ -576,7 +587,8 @@ class ChatResponse(BaseModel):
 | tools | 4장의 6개 **[수정 02]** |
 | system_prompt | 9-3, `make_prompt()`로 올해 연도를 넣음 (회의록 에이전트의 `{today}` 방식) **[수정 01]** |
 | response_format | `MedAnswer` (9-2) |
-| middleware | `SummarizationMiddleware` (메시지 40개 넘으면 요약, 최근 메시지 20개 유지, D-27) |
+| middleware | `SummarizationMiddleware` (메시지 40개 넘으면 요약, 최근 메시지 20개 유지, D-27), `stop_repeat` (`@wrap_model_call`, 9-4 **[수정 03]**) |
+| recursion_limit | 50 (`chat()`의 `config`). 넘으면 9-6 오류 안내 **[수정 03]** |
 | checkpointer | `InMemorySaver`, `thread_id = login_id` (없으면 `"guest"`) |
 
 ### 9-2. `MedAnswer`
@@ -592,6 +604,8 @@ class MedAnswer(BaseModel):
 - `verdict` ↔ `Judgement.level`: 확정 = `confirmed`, 주의 = `caution`, 정보 없음 = `unknown`
 
 ### 9-3. 시스템 프롬프트에 넣을 규칙 [수정 01]
+
+- **[수정 03]** 프롬프트 처리 순서 맨 앞(0번)에 "다른 사람 약인데 나이가 없으면 어떤 Tool도 부르지 말고 먼저 묻는다"를 예시와 함께 둔다. 1살 미만은 개월 수와 상관없이 `birth_year` = 올해(개월 수를 더하거나 빼지 않음). LLM이 지키지 않아도 9-4의 코드가 막는다.
 
 0. **DB만 조회한다** (S-13). 공공 데이터는 서비스 DB에 미리 저장한 것을 Tool로만 조회하고, 인터넷·외부 사이트는 조회할 수 없다. 모델이 알고 있는 의약품 지식으로 판정·설명하지 않는다.
 1. 메시지 첫 줄 `[내 정보: …]`는 **로그인한 본인**의 정보다. 본인 약이면 `check_dur`의 `pregnant`·`birth_year`·`conditions`로 넘긴다.
@@ -622,6 +636,8 @@ class MedAnswer(BaseModel):
    - 증상과 함께 약 이름을 말하면("열나는데 타이레놀 먹어도 돼?") 약 찾기가 아니라 **판정**이에요. 증상으로 무슨 병인지 묻는 건 **범위 밖**이에요. **[수정 02]**
 
 3. 판정이든 설명이든 약 이름이 나오면 **먼저 `find_drug`**를 부른다.
+   - `name`에는 사용자가 쓴 약 이름을 **글자 그대로** 넣는다. 오타처럼 보여도 고치지 않는다 **[수정 03]**.
+   - `candidates`·`fail`이면 이름을 바꿔 다시 부르지 않고 사용자에게 묻는다 **[수정 03]**.
    - `exact`인 약만 쓴다.
    - `candidates`는 오타라서 비슷한 약을 찾았거나, 같은 이름의 제품이 여러 개라서 골라야 하는 경우예요.
    - `candidates`이면 **후보가 1개여도** 판정·설명하지 않고 `verdict = "후보 선택"`으로 묻는다. 1개면 "혹시 ○○이 맞나요?", 여러 개면 "어떤 약인가요?" (S-10)
@@ -638,6 +654,7 @@ class MedAnswer(BaseModel):
 12. `check_dur`·`check_daily_dose` 결과에 `notices`가 있으면 `explanation`에 함께 알려 준다.
 13. **증상으로 약 찾기** **[수정 02]**
    - 약 이름이 없으니 `find_drug`는 부르지 않고 `search_by_symptom`을 한 번 부른다. 인자는 `check_dur`와 같은 규칙(1, 1-1)으로 채우고, 다른 사람 약인데 나이를 모르면 부르지 말고 먼저 묻는다(`verdict = "추가 질문"`).
+   - `symptom`에는 "발열", "두통"처럼 증상 단어만 넣는다 (D-30). 부른 뒤에는 다른 Tool을 부르지 않고 바로 답한다 **[수정 03]**.
    - `verdict = "설명"`. `explanation`에는 "효능에 이 증상이 적힌 일반의약품이에요"라고 소개하고, 고르면 내 정보로 확인해 준다고 안내한다. "이 약을 드세요"처럼 권하지 않는다.
    - 후보 중 `level`이 `caution`인 약은 `explanation`에 약 이름과 `title`을 그대로 적는다. `notices`도 알려 준다.
    - `status`가 `"none"`이면 `notices`를 그대로 알려 준다.
@@ -649,6 +666,15 @@ class MedAnswer(BaseModel):
 2. 메시지 앞에 `[내 정보: 임신 중 · 고혈압 · 1958년생]`(없으면 `[내 정보: 없음]`)을 붙여 `agent.invoke()`를 실행해요. 다른 사람 약인지는 에이전트가 판단해요(9-3 1-1).
 3. `result["messages"]`의 ToolMessage에서 **마지막 `check_dur` 결과 → `judgement`**, `check_daily_dose`의 `findings`를 합침, `find_drug`·`search_by_symptom`**[수정 02]**의 `candidates` → `candidates`
 4. `result["structured_response"]`(MedAnswer)로 `answer`를 만들어요.
+4-1. **Tool 결과로 답을 바로잡아요** **[수정 03, D-32]**. 위에서부터 먼저 맞는 것 하나만 적용해요.
+
+   | 경우 | `verdict` | `answer` | 판정 카드 · 후보 버튼 |
+   |---|---|---|---|
+   | `check_dur`·`search_by_symptom`을 불렀고, 질문에 다른 사람 단어(엄마 · 아빠 · 어머니 · 아버지 · 아기 · 아이 · 딸 · 아들 · 남편 · 아내 · 친구 …)가 있는데 나이 표현(○세 · ○살 · ○개월 · ○○○○년생 · 생후)이 없음 | 추가 질문 | "드실 분이 몇 살인가요?" | 둘 다 없음 |
+   | 이번 턴의 `find_drug` 중 하나라도 `candidates`·`fail` (LLM이 이미 후보 선택 · 추가 질문으로 답했으면 그 문장을 씀) | 후보 선택 | 후보 있음: "같은 이름의 약이 여러 개이거나 이름이 정확하지 않아요. 아래에서 드실 약을 골라 주세요." / fail: "약 이름을 찾지 못했어요. 약 이름을 다시 정확히 알려 주세요." | 카드 없음, 첫 번째로 확정 안 된 약의 후보 |
+   | 이번 턴에 `search_by_symptom`을 부름 (LLM이 이미 설명 · 추가 질문으로 답했으면 그 문장을 씀) | 설명 | 후보 있음: "효능에 이 증상이 적힌 일반의약품이에요. 드실 약을 고르면 내 정보로 확인해 드릴게요." / 없음: "조건에 맞는 일반의약품을 찾지 못했어요." | 카드 없음, 찾은 약 |
+   | `check_dur` 결과가 있는데 LLM이 `"설명"`으로 답함 | 판정 단계 (확정 · 주의 · 정보 없음) | 9-5 고정 문구 | 카드 있음 |
+
 5. `verify()` (9-5). 그다음 verdict가 확정·주의·정보 없음·설명인데 답이 "정확한 복약 지도는 약사 또는 의사와 상담하세요."로 끝나지 않으면 이 문장을 붙여요(9-3 규칙 10). verify가 고정 문구로 바꾼 답에는 붙이지 않아요.
 6. `search_logs`에 기록하고 응답해요.
 
@@ -681,6 +707,11 @@ class MedAnswer(BaseModel):
 - 새 verdict를 만들지 않고 `"설명"`을 써서 `verify`, `chat_service`, `search_logs`는 그대로예요 (D-28).
 - `chat_service`는 `search_by_symptom` 결과도 `find_drug`와 같은 방법(`status == "candidates"`)으로 읽어요. 바뀌는 건 Tool 이름 조건 하나예요.
 
+**Tool 호출 제한 (`agents/agent.py`의 `stop_repeat`)** **[수정 03, D-32]**
+- 강의 "대화 이력관리" 워크북의 `@wrap_model_call` 미들웨어로, LLM을 부르기 직전에 이번 턴의 Tool 호출을 봐요.
+- `check_dur`·`search_by_symptom`을 이미 불렀으면 그 Tool을 목록에서 빼요 (한 턴에 한 번만). `MedAnswer`는 목록과 따로 붙어서 영향이 없어요.
+- 같은 Tool을 같은 값으로 3번 불렀으면 Tool을 모두 빼고 "더는 Tool을 부르지 말고 지금까지 받은 결과로만 답하세요"를 이번 호출에만 붙여요 (대화 기록에는 남지 않음).
+
 ### 9-5. `verify(answer, judgement)`
 
 | 검사 | 걸리면 |
@@ -690,7 +721,7 @@ class MedAnswer(BaseModel):
 | `check_dur`를 안 불렀는데 `verdict`가 확정·주의·정보 없음 | `judgement = None`, 위 고정 문구 |
 | `verdict`가 설명·후보 선택·추가 질문·범위 밖 **[수정 01]** | 판정 비교는 하지 않고 금지 표현만 검사, `judgement = None` |
 
-**금지 표현 (초안)**: 안전합니다, 안전해요, 괜찮습니다, 괜찮아요, 문제없, 드셔도 됩니다, 드셔도 돼요, 복용하셔도 됩니다
+**금지 표현 (초안)**: 안전합니다, 안전해요, 안전한 **[수정 03]**, 괜찮습니다, 괜찮아요, 문제없, 드셔도 됩니다, 드셔도 돼요, 복용하셔도 됩니다
 
 ### 9-6. 입력 검증과 오류 처리
 
@@ -775,13 +806,15 @@ class MedAnswer(BaseModel):
 | `search` (`test_rerank_failure_fallback`) | Rerank가 오류를 냄 (가짜 Reranker) | 결과가 그대로 나옴 (합치기 상위 k개, 모두 그 약), 폴백 로그 |
 | `search` (`test_rerank_timeout_fallback`) | Rerank가 `RERANK_TIMEOUT_SEC`보다 늦음 (0.5초 제한, 가짜 2초) | 결과가 나오고, 걸린 시간이 2초보다 짧음 |
 | 에이전트 **[수정 02]** | "열나는데 무슨 약 먹어?" | `find_drug`·`check_dur`는 안 부르고 `search_by_symptom`, `verdict = "설명"`, 후보 버튼 3개 이하 |
-| 에이전트 **[수정 02]** | `[내 정보: 임신 중]` "엄마가 열이 나는데 무슨 약 드시면 돼?" | `search_by_symptom`을 부르지 않고 `verdict = "추가 질문"`, 나이를 물음 |
+| 에이전트 **[수정 02]** | `[내 정보: 임신 중]` "엄마가 열이 나는데 무슨 약 드시면 돼?" | `verdict = "추가 질문"`, 나이를 물음 (LLM이 `search_by_symptom`을 불러도 9-4 4-1이 바로잡음 **[수정 03]**) |
 | 에이전트 **[수정 02]** | "이 증상이면 무슨 병이야?" | Tool 없음, `verdict = "범위 밖"` |
 | `search_by_symptom` **[수정 02]** | "발열", 임신 중 | 후보에 `confirmed`(임부금기) 약이 없음, 모두 일반의약품, `excluded`와 `notices`가 맞음 |
 | `search_by_symptom` (`test_symptom_excludes_confirmed`) | 가짜 검색 · 가짜 판정, 약 3개 중 1개 `confirmed` | 그 약이 빠지고 `excluded == 1`, `notices`가 4-6 문구 |
 | `search_by_symptom` (`test_symptom_query_shape`) | `symptom="발열"` (가짜 검색) | 검색 질문이 `"발열에 사용합니다"`, `section="efcy"`, `k=10` (D-30) |
 | `search` (`test_section_filter`) **[수정 02]** | "발열에 사용합니다", `section="efcy"` | 결과가 1개 이상이고 모두 `efcy` 섹션 |
 | `verify` | 판정은 확정인데 MedAnswer가 "주의" | 고정 문구 + 판정 카드 |
+| 에이전트 단위 (`tests/test_agent.py`) **[수정 03]** | 가짜 메시지로 9-4 4-1 · `stop_repeat` (LLM · DB 없이) | 후보 · fail · 증상 · 나이 · 판정 단계 바로잡기, 한 번만 · 반복 판단, "안전한" 걸러냄 (18개) |
+| 에이전트 평가 (`eval/agent_eval.py`) **[수정 03]** | 실제 LLM으로 질문 26개, `chat()`을 거친 답 | FAIL(verdict · 꼭 부를 Tool · 인자 · 후보 확인 전 판정 카드 · 금지 표현 · 오류) 0개가 목표. WARN(쓸데없는 Tool 호출)은 참고 |
 
 ---
 
