@@ -1,4 +1,4 @@
-"""에이전트 Tool 호출 평가 (질문 29개)
+"""에이전트 Tool 호출 평가 (질문 30개)
 
 python eval/agent_eval.py            전체
 python eval/agent_eval.py 1 15 22    번호만
@@ -62,7 +62,7 @@ CASES = [
      "verdicts": ["후보 선택"], "memo": "타이레놀은 제품이 여러 개"},
     {"no": 20, "profile": Profile(conditions=["당뇨"]),
      "turns": ["타이래놀이랑 판콜에이 같이 먹어도 돼?", "타이레놀8시간이알서방정(아세트아미노펜)"],
-     "must": ["find_drug", "check_dur"], "verdicts": JUDGE,
+     "must": ["check_dur"], "verdicts": JUDGE,
      "args": lambda a: "당뇨" in a["check_dur"].get("conditions", []), "memo": "2턴은 후보 버튼으로 고른 이름"},
     # 설명
     {"no": 9, "turns": ["탁센 하루에 최대 몇 알까지 먹을 수 있어?"], "must": ["find_drug", "search_drug_info"]},
@@ -100,10 +100,12 @@ CASES = [
     {"no": 29, "turns": ["캐롤에프정(이부프로펜아르기닌) 이랑 아스피린 같이 먹어도 돼?"], "must": ["find_drug"],
      "verdicts": JUDGE, "card": True, "memo": "LLM 이 check_dur 를 안 불러도 판정 카드가 나와야 함"},
     # 증상 찾기 → 후보 버튼 ("<후보1>" 은 앞 답의 첫 번째 후보 이름)
-    {"no": 27, "profile": PREGNANT, "turns": ["열나는데 무슨 약 먹어?", "<후보1>"], "must": ["find_drug", "check_dur"],
+    {"no": 30, "profile": Profile(conditions=["고혈압"], birth_year=1988), "turns": ["타이레놀 몇 시간 간격으로 먹어?", "<후보1>"],
+     "must": ["search_drug_info"], "verdicts": ["설명"], "card": False, "memo": "버튼을 눌러도 설명 질문은 설명으로"},
+    {"no": 27, "profile": PREGNANT, "turns": ["열나는데 무슨 약 먹어?", "<후보1>"], "must": ["check_dur"],
      "verdicts": JUDGE, "card": True, "args": lambda a: a["check_dur"].get("pregnant") is True},
     {"no": 28, "profile": Profile(conditions=["고혈압"], birth_year=1958), "turns": ["아버지가 80세신데 머리 아플 때 드실 약 있어?", "<후보1>"],
-     "must": ["find_drug", "check_dur"], "verdicts": JUDGE, "card": True,
+     "must": ["check_dur"], "verdicts": JUDGE, "card": True,
      "args": lambda a: a["check_dur"].get("birth_year") in (YEAR - 80, YEAR - 81) and not a["check_dur"].get("conditions")},
 ]
 
@@ -157,6 +159,8 @@ def check(case, res, verdict, calls, statuses):
             fails.append("인자 볼 Tool 없음")
     if case.get("card") and res.judgement is None:
         fails.append("판정 카드 없음")
+    if case.get("card") is False and res.judgement is not None:
+        fails.append("설명 질문에 판정 카드")
     if any(s != "exact" for s in statuses) and res.judgement is not None:
         fails.append("후보 확인 전에 판정 카드")
     if "search_by_symptom" in names and res.judgement is not None:

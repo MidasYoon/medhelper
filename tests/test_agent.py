@@ -282,6 +282,7 @@ def _pick_flow(second_tools):
 def test_pick_message_rewritten():
     res, sent = _pick_flow([_call("find_drug", {"name": _CANDIDATES[0]["item_name"]})])
     assert "고른 약: " + _CANDIDATES[0]["item_name"] in sent
+    assert "원래 질문: 열나는데 무슨 약 먹어?" in sent
     assert res.answer != chat_service.PICK_AGAIN_ANSWER
 
 
@@ -366,6 +367,26 @@ def test_no_judge_for_explanation():
     res, args = _judge_flow("게보린은 무슨 약이야?")
     assert args is None
     assert res.judgement is None
+
+
+def test_explanation_drops_card():
+    # 설명 질문인데 LLM 이 check_dur 까지 불렀으면 판정 카드는 빼고 설명으로 답함
+    med = MedAnswer(verdict="정보 없음", explanation="1회 1~2정씩 4~6시간 간격으로 먹어요.")
+    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "unknown", "title": "확인 안 됨"}),
+             _call("search_drug_info", {"query": "복용 간격"}), _tool("search_drug_info", "4~6시간 간격")]
+    res = _chat(tools, med, "타이레놀정 몇 시간 간격으로 먹어?")
+    assert res.judgement is None
+    assert res.answer.startswith("1회 1~2정씩")
+
+
+def test_no_judge_when_name_failed():
+    # 약 하나가 fail 이면 확정된 다른 약만으로 직접 판정하지 않음
+    med = MedAnswer(verdict="후보 선택", explanation="약 이름을 다시 알려 주세요.")
+    tools = [_tool("find_drug", {"status": "fail", "candidates": []}),
+             _tool("find_drug", {"status": "exact", "item_seq": "196800036", "candidates": []})]
+    res = _chat(tools, med, "타이래놀이랑 판콜에이 같이 먹어도 돼?")
+    assert res.judgement is None
+    assert res.answer == "약 이름을 다시 알려 주세요."
 
 
 def test_judge_other_person_without_age():
