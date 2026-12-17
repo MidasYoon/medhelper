@@ -8,6 +8,12 @@ EMPTY_ANSWER = "질문을 입력해 주세요."
 TOO_LONG_ANSWER = f"질문이 너무 길어요. {MAX_LENGTH}자 이내로 입력해 주세요."
 ERROR_ANSWER = "일시적인 오류로 답변하지 못했어요. 잠시 후 다시 시도해 주세요."
 
+# LLM 답을 Tool 결과에 맞춰 바꿀 때 쓰는 고정 문구
+PICK_ANSWER = "같은 이름의 약이 여러 개이거나 이름이 정확하지 않아요. 아래에서 드실 약을 골라 주세요."
+NAME_AGAIN_ANSWER = "약 이름을 찾지 못했어요. 약 이름을 다시 정확히 알려 주세요."
+SYMPTOM_ANSWER = "효능에 이 증상이 적힌 일반의약품이에요. 드실 약을 고르면 내 정보로 확인해 드릴게요."
+SYMPTOM_NONE_ANSWER = "조건에 맞는 일반의약품을 찾지 못했어요."
+
 # 답 끝에 붙일 안내 문장과, 붙이는 verdict
 CLOSING = "정확한 복약 지도는 약사 또는 의사와 상담하세요."
 CLOSING_VERDICTS = {"확정", "주의", "정보 없음", "설명"}
@@ -37,11 +43,17 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
     # 에이전트·Tool 결과 처리 중 오류가 나면 안내 문구로 응답
     try:
         result = agent.invoke({"messages": [{"role": "user", "content": message}]}, config)
-        judgement, candidates = read_tool_results(result["messages"])
+        judgement, candidates, forced = read_tool_results(result["messages"])
         med = result["structured_response"]
-        answer, judgement = verify(med.verdict, med.explanation, judgement)
+        verdict, answer = med.verdict, med.explanation
+        # Tool 결과와 다른 답이면 고정 문구로 바꿈 (나이를 되묻는 답은 그대로 둠)
+        if forced == "후보 선택" and verdict not in ("후보 선택", "추가 질문"):
+            verdict, answer = "후보 선택", PICK_ANSWER if candidates else NAME_AGAIN_ANSWER
+        elif forced == "설명" and verdict not in ("설명", "추가 질문"):
+            verdict, answer = "설명", SYMPTOM_ANSWER if candidates else SYMPTOM_NONE_ANSWER
+        answer, judgement = verify(verdict, answer, judgement)
         # 모델이 안내 문장을 빠뜨리면 붙임
-        if med.verdict in CLOSING_VERDICTS and not answer.endswith(CLOSING) and answer != FIXED_ANSWER:
+        if verdict in CLOSING_VERDICTS and not answer.endswith(CLOSING) and answer != FIXED_ANSWER:
             answer = f"{answer} {CLOSING}"
     except Exception as e:
         print(f"[에이전트 오류] {type(e).__name__}: {e}")
