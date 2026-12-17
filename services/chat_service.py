@@ -1,10 +1,12 @@
+import json
 import re
 from datetime import date
 
-from agents.agent import agent, read_tool_results, symptom_notes, turn_calls
-from schemas.chat_schema import ChatRequest, ChatResponse
+from agents.agent import agent, confirmed_items, read_tool_results, symptom_notes, turn_calls
+from schemas.chat_schema import ChatRequest, ChatResponse, Judgement
 from services.profile_service import get_profile
-from services.verify import FIXED_ANSWER, VERDICT_LEVEL, verify
+from services.verify import CARD_ANSWER, FIXED_ANSWER, VERDICT_LEVEL, verify
+from tools.drug_tools import check_dur
 
 MAX_LENGTH = 500
 EMPTY_ANSWER = "질문을 입력해 주세요."
@@ -33,6 +35,8 @@ OTHER_PROFILE_LINE = "[내 정보: 다른 사람이 먹을 약이라 쓰지 않�
 # 나이를 출생연도로 바꿀 때 (LLM 이 계산하지 않게 코드가 계산함)
 AGE_YEARS = re.compile(r"(\d+)\s*(세|살)")
 AGE_MONTHS = re.compile(r"(\d+)\s*개월")
+# 먹어도 되는지 묻는 판정 질문
+JUDGE_QUESTION = re.compile(r"먹어도|먹여도|드셔도|복용해도|같이 먹|함께 먹|같이 복용|함께 복용")
 # 판정 단계 → verdict
 LEVEL_VERDICT = {level: verdict for verdict, level in VERDICT_LEVEL.items()}
 
@@ -53,12 +57,28 @@ def _profile_line(login_id: str) -> str:
     return f"[내 정보: {' · '.join(items) if items else '없음'}]"
 
 
+def _birth_years(question: str) -> list[tuple[str, int]]:
+    # 질문에 나온 나이와 출생연도, 예: [("80세", 1946)]
+    year = date.today().year
+    found = [(m.group(0), year - int(m.group(1))) for m in AGE_YEARS.finditer(question)]
+    found += [(m.group(0), year - int(m.group(1)) // 12) for m in AGE_MONTHS.finditer(question)]
+    return found
+
+
 def _age_line(question: str) -> str:
     # 질문에 나온 나이를 출생연도로 바꾼 줄, 예: [나이: 80세 = 1946년생]
-    year = date.today().year
-    items = [f"{m.group(0)} = {year - int(m.group(1))}년생" for m in AGE_YEARS.finditer(question)]
-    items += [f"{m.group(0)} = {year - int(m.group(1)) // 12}년생" for m in AGE_MONTHS.finditer(question)]
+    items = [f"{age} = {birth}년생" for age, birth in _birth_years(question)]
     return f"[나이: {' · '.join(items)}]\n" if items else ""
+
+
+def _judge(items: list[str], login_id: str, other: bool, birth_year: int | None) -> Judgement:
+    # LLM 이 check_dur 를 안 불렀을 때 직접 부름 (다른 사람이면 질문의 나이만 씀)
+    if other:
+        args = {"item_seqs": items, "pregnant": False, "birth_year": birth_year, "conditions": []}
+    else:
+        p = get_profile(login_id)
+        args = {"item_seqs": items, "pregnant": p.pregnant, "birth_year": p.birth_year, "conditions": list(p.conditions)}
+    return Judgement(**json.loads(check_dur.invoke(args)))
 
 
 def chat(req: ChatRequest, login_id: str) -> ChatResponse:
@@ -76,8 +96,14 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
     text = PICKED_MESSAGE.format(name=question) if picked else question
     # 다른 사람 약이면 내 정보를 보내지 않음 (버튼 · 나이 답처럼 이어지는 턴은 앞 턴을 따름)
     other = bool(OTHER_PERSON.search(question)) and not SELF.search(question)
-    if (picked or prev.get("asked_age")) and prev.get("other"):
+    births = _birth_years(question)
+    other_birth = births[0][1] if births else None
+    follow = picked or prev.get("asked_age")
+    if follow and prev.get("other"):
         other = True
+        other_birth = other_birth or prev.get("birth_year")
+    # 판정 질문인지 (버튼으로 고른 턴은 원래 질문을 따름)
+    wants_judge = bool(JUDGE_QUESTION.search(question)) or bool(follow and prev.get("judge"))
     profile_line = OTHER_PROFILE_LINE if other else _profile_line(login_id)
     message = f"{profile_line}\n{_age_line(question)}{text}"
     # 사용자별 대화 기록을 이어서 씀, Tool 반복 호출은 50단계까지
@@ -111,13 +137,28 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
         # check_dur 를 불러 놓고 설명으로 답하면 판정 단계로 바꾸고 판정 카드를 보여 줌
         elif judgement is not None and verdict == "설명":
             verdict, answer = LEVEL_VERDICT[judgement.level], FIXED_ANSWER
+        # 판정 질문인데 check_dur 를 안 불렀으면 확정된 약으로 직접 판정 (버튼 턴은 앞 턴의 약도 같이)
+        elif judgement is None and "check_dur" not in called and (wants_judge or verdict in VERDICT_LEVEL):
+            items = list(dict.fromkeys((prev.get("items", []) if picked else []) + confirmed_items(result["messages"])))
+            if items and other and other_birth is None:
+                verdict, answer, candidates = "추가 질문", AGE_ANSWER, []
+            elif items:
+                judgement = _judge(items, login_id, other, other_birth)
+                verdict, answer = LEVEL_VERDICT[judgement.level], FIXED_ANSWER
         answer, judgement = verify(verdict, answer, judgement)
         # 모델이 안내 문장을 빠뜨리면 붙임
-        if verdict in CLOSING_VERDICTS and not answer.endswith(CLOSING) and answer != FIXED_ANSWER:
+        if verdict in CLOSING_VERDICTS and not answer.endswith(CLOSING) and answer not in (FIXED_ANSWER, CARD_ANSWER):
             answer = f"{answer} {CLOSING}"
     except Exception as e:
         print(f"[에이전트 오류] {type(e).__name__}: {e}")
         return ChatResponse(answer=ERROR_ANSWER)
 
-    _last_turn[login_id] = {"candidates": candidates, "other": other, "asked_age": answer == AGE_ANSWER}
+    _last_turn[login_id] = {
+        "candidates": candidates,
+        "items": list(dict.fromkeys((prev.get("items", []) if follow else []) + confirmed_items(result["messages"]))),
+        "other": other,
+        "birth_year": other_birth,
+        "asked_age": answer == AGE_ANSWER,
+        "judge": wants_judge or forced == "설명",
+    }
     return ChatResponse(answer=answer, judgement=judgement, candidates=candidates, sources=med.sources)

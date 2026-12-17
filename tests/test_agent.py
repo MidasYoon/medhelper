@@ -21,7 +21,7 @@ from schemas.auth_schema import Profile  # noqa: E402
 from schemas.chat_schema import ChatRequest  # noqa: E402
 from services import chat_service  # noqa: E402
 from services.profile_service import delete_session_profile, put_profile  # noqa: E402
-from services.verify import FIXED_ANSWER, verify  # noqa: E402
+from services.verify import CARD_ANSWER, FIXED_ANSWER, verify  # noqa: E402
 
 _CANDIDATES = [
     {"item_seq": "202106092", "item_name": "타이레놀정500밀리그람(아세트아미노펜)", "score": 0.9},
@@ -228,7 +228,7 @@ def test_chat_judged_but_explained():
     med = MedAnswer(verdict="설명", explanation="임신 중에도 먹을 수 있어요.")
     tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "unknown", "title": "확인 안 됨"})]
     res = _chat(tools, med)
-    assert res.answer == FIXED_ANSWER
+    assert res.answer == CARD_ANSWER
     assert res.judgement.level == "unknown"
 
 
@@ -327,6 +327,52 @@ def test_pick_keeps_other_person():
     # 버튼 턴에는 "아버지"가 없어도 앞 턴을 따라 내 정보를 보내지 않음
     sent = _sent(["아버지가 80세신데 머리 아플 때 드실 약 있어?", _CANDIDATES[0]["item_name"]])
     assert sent.startswith(chat_service.OTHER_PROFILE_LINE)
+
+
+class _FakeCheckDur:
+    # check_dur Tool 대신 받은 값을 기록하고 정해 둔 판정을 돌려줌
+    def invoke(self, args):
+        self.args = args
+        return json.dumps({"level": "caution", "title": "복용 전 약사와 상담하세요"})
+
+
+def _judge_flow(question, profile=None):
+    login_id = "judge-test"
+    put_profile(login_id, profile or Profile())
+    fake = _FakeCheckDur()
+    original_tool = chat_service.check_dur
+    chat_service.check_dur = fake
+    try:
+        tools = [_call("find_drug", {"name": "게보린"}),
+                 _tool("find_drug", {"status": "exact", "item_seq": "197900277", "candidates": []})]
+        res = _chat(tools, MedAnswer(verdict="설명", explanation="게보린은 두통약이에요."), question)
+        return res, getattr(fake, "args", None)
+    finally:
+        chat_service.check_dur = original_tool
+        chat_service._last_turn.pop("guest", None)
+        delete_session_profile(login_id)
+
+
+def test_judge_when_llm_skips_check_dur():
+    # 판정 질문인데 LLM 이 check_dur 를 안 부르면 코드가 확정된 약으로 직접 부름
+    res, args = _judge_flow("게보린 먹어도 돼?")
+    assert args["item_seqs"] == ["197900277"]
+    assert res.judgement.level == "caution"
+    assert res.answer == CARD_ANSWER
+
+
+def test_no_judge_for_explanation():
+    # 설명 질문이면 직접 판정하지 않음
+    res, args = _judge_flow("게보린은 무슨 약이야?")
+    assert args is None
+    assert res.judgement is None
+
+
+def test_judge_other_person_without_age():
+    # 다른 사람 약인데 나이를 모르면 직접 판정하지 않고 나이부터 물음
+    res, args = _judge_flow("엄마가 게보린 드셔도 돼?")
+    assert args is None
+    assert res.answer == chat_service.AGE_ANSWER
 
 
 if __name__ == "__main__":

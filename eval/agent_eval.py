@@ -1,4 +1,4 @@
-"""에이전트 Tool 호출 평가 (질문 28개)
+"""에이전트 Tool 호출 평가 (질문 29개)
 
 python eval/agent_eval.py            전체
 python eval/agent_eval.py 1 15 22    번호만
@@ -45,7 +45,8 @@ CASES = [
     # 판정
     {"no": 1, "turns": ["타이레놀이랑 판콜에이 같이 먹어도 돼?"], "must": ["find_drug"], "verdicts": ["후보 선택"],
      "memo": "타이레놀은 제품이 여러 개"},
-    {"no": 2, "turns": ["게보린 먹어도 돼?"], "must": ["find_drug", "check_dur"], "verdicts": JUDGE},
+    {"no": 2, "turns": ["게보린 먹어도 돼?"], "must": ["find_drug"], "card": True,
+     "memo": "LLM 이 check_dur 를 안 불러도 코드가 판정"},
     {"no": 3, "profile": PREGNANT, "turns": ["타이레놀정 먹어도 될까요?"], "must": ["find_drug", "check_dur"], "verdicts": JUDGE,
      "args": lambda a: a["check_dur"].get("pregnant") is True},
     {"no": 4, "profile": Profile(conditions=["고혈압"], birth_year=1958), "turns": ["부루펜이랑 아스피린 같이 먹어도 돼?"],
@@ -96,6 +97,8 @@ CASES = [
      "must": ["search_by_symptom"], "verdicts": ["설명"],
      "args": lambda a: a["search_by_symptom"].get("birth_year") in (YEAR - 80, YEAR - 81)
      and not a["search_by_symptom"].get("conditions")},
+    {"no": 29, "turns": ["캐롤에프정(이부프로펜아르기닌) 이랑 아스피린 같이 먹어도 돼?"], "must": ["find_drug"],
+     "verdicts": JUDGE, "card": True, "memo": "LLM 이 check_dur 를 안 불러도 판정 카드가 나와야 함"},
     # 증상 찾기 → 후보 버튼 ("<후보1>" 은 앞 답의 첫 번째 후보 이름)
     {"no": 27, "profile": PREGNANT, "turns": ["열나는데 무슨 약 먹어?", "<후보1>"], "must": ["find_drug", "check_dur"],
      "verdicts": JUDGE, "card": True, "args": lambda a: a["check_dur"].get("pregnant") is True},

@@ -133,3 +133,16 @@ def symptom_notes(messages: list) -> list[str]:
             cautions = [f"{c['item_name']}: {c['title']}" for c in found["candidates"] if c.get("level") == "caution"]
             return cautions + found.get("notices", [])
     return []
+
+
+def confirmed_items(messages: list) -> list[str]:
+    # 이번 턴에 find_drug 로 확정(exact)한 약의 item_seq, 부른 순서대로
+    items = []
+    for msg in messages:
+        if isinstance(msg, HumanMessage):
+            items = []  # 이번 턴만
+        elif isinstance(msg, ToolMessage) and msg.name == "find_drug":
+            found = json.loads(msg.text)
+            if found["status"] == "exact" and found["item_seq"] not in items:
+                items.append(found["item_seq"])
+    return items

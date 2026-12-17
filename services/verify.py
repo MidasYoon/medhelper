@@ -1,6 +1,8 @@
 from schemas.chat_schema import Judgement
 
 FIXED_ANSWER = "판정 결과를 확인해 주세요. 자세한 내용은 약사와 상담하세요."
+# 판정 카드를 같이 보여 줄 때
+CARD_ANSWER = "위 판정 카드를 확인해 주세요. 자세한 내용은 약사와 상담하세요."
 
 BANNED_WORDS = [
     "안전합니다", "안전해요", "안전한", "괜찮습니다", "괜찮아요", "문제없",
@@ -24,8 +26,8 @@ def verify(verdict: str, answer: str, judgement: Judgement | None) -> tuple[str,
     if judgement is None:
         return FIXED_ANSWER, None
 
-    # 판정과 답이 다름
-    if VERDICT_LEVEL[verdict] != judgement.level:
-        return FIXED_ANSWER, judgement
+    # 판정과 답이 다르거나 금지 표현이 있었으면 카드만 보게 함
+    if VERDICT_LEVEL[verdict] != judgement.level or answer == FIXED_ANSWER:
+        return CARD_ANSWER, judgement
 
     return answer, judgement
