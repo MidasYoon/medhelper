@@ -41,14 +41,17 @@ def check_dur(item_seqs: list[str], pregnant: bool, birth_year: int | None, cond
             result["notices"].append("처방의약품은 쉬운 설명과 지병 관련 주의 정보가 없어요. 복용 전에 의사·약사와 상담하세요.")
               
     durs = search_dur(item_seqs, db)
+    text = search_texts(item_seqs, db)
+    ingredients = search_ingredients(item_seqs, db)
 
-    result["findings"] += _pregnancy(durs, pregnant)
-    result["findings"] += _age_and_elderly(durs, birth_year, result["notices"])
-    result["findings"] += _duration(durs)
-    result["findings"] += _combination(durs, item_seqs)
-    result["findings"] += _efficacy_duplicate(durs, item_seqs)
-    result["findings"] += _duplicate_ingredient(search_ingredients(item_seqs, db), item_seqs)
-    result["findings"] += _condition_text(search_texts(item_seqs, db), drugs, conditions)
+    result["findings"] += _pregnancy(durs, pregnant) # 임부 금기
+    result["findings"] += _age_and_elderly(durs, birth_year, result["notices"]) # 특정연령대 금기 & 노인주의
+    result["findings"] += _duration(durs) # 투여기간주의
+    result["findings"] += _combination(durs, item_seqs) # 병용금기
+    result["findings"] += _efficacy_duplicate(durs, item_seqs) # 효능군중복
+    result["findings"] += _duplicate_ingredient(ingredients, item_seqs) # 같은 성분 중복
+    result["findings"] += _condition_text(text, drugs, conditions) # 지병 여부
+    result["findings"] += _interaction_text(text, drugs, ingredients, item_seqs)
 
     result["level"], result["title"] = _level_and_title(result["findings"])
 
@@ -360,3 +363,74 @@ def _to_mg(qty, unit):
     if qty is None or unit not in _MG:
         return None
     return float(qty) * _MG[unit]
+
+# 성분명 끝에 붙는 염 이름 (떼고 한 번 더 찾음)
+_SALTS = ("아르기닌", "염산염", "나트륨", "칼륨", "칼슘", "마그네슘", "말레산염", "시트르산염", "무수물", "수화물")
+_COMMON_NAMES = {"아세틸살리실산": ["아스피린"], "아세트아미노펜": ["파라세타몰"]}
+_SECTION_ORDER = {"intrc": 0, "atpn_warn": 1, "atpn": 2}
+
+def _search_names(ingredients, item_seqs) -> dict[str, list[str]]:
+    # 약마다 "다른 약 글에서 찾을 이름" 목록
+    names = {seq: [] for seq in item_seqs}
+    for ing in ingredients:
+        if ing.item_seq not in names:
+            continue
+        found = [ing.mtral_nm]
+        stripped = ing.mtral_nm
+        for salt in _SALTS:
+            if stripped.endswith(salt) and len(stripped) > len(salt):
+                stripped = stripped[: -len(salt)]
+                found.append(stripped)
+                break
+        for n in list(found):
+            found += _COMMON_NAMES.get(n, [])
+        for n in found:
+            if len(n) >= 2 and n not in names[ing.item_seq]:
+                names[ing.item_seq].append(n)
+    return names
+
+def _interaction_text(texts, drugs, ingredients, item_seqs):
+    # 한 약의 설명 글에 다른 약의 성분 이름이 나오면 주의 (글에서 찾은 것 → caution)
+    if len(item_seqs) < 2:
+        return []
+    names = _search_names(ingredients, item_seqs)
+
+    findings = []
+    done = set()   # (A, B) 한 번만
+    for t in sorted(texts, key=lambda x: _SECTION_ORDER.get(x.section, 9)):
+        a = drugs.get(t.item_seq)
+        if a is None or a.otc_type == "전문의약품":
+            continue
+        if a.has_easy and t.source != "easy":
+            continue
+        if not a.has_easy and not (t.source == "permit" and t.section == "atpn"):
+            continue
+
+        sentences = [s.strip() for s in re.split(r"[.\n]", t.body) if s.strip()]
+        for b_seq in item_seqs:
+            if b_seq == t.item_seq or (t.item_seq, b_seq) in done:
+                continue
+            hit = None
+            for word in names.get(b_seq, []):
+                sentence = next((s for s in sentences if word in s), None)
+                if sentence:
+                    hit = (word, sentence)
+                    break
+            if hit is None:
+                continue
+            done.add((t.item_seq, b_seq))
+            if t.source == "easy":
+                source = "e약은요 상호작용" if t.section == "intrc" else "e약은요 주의사항"
+            else:
+                source = "허가정보 주의사항"
+            findings.append({
+                "type": "interaction_text",
+                "level": "caution",
+                "item_seqs": [t.item_seq, b_seq],
+                "ingredient": hit[0],
+                "source": source,
+                "detail": f"{a.item_name} 설명에 {hit[0]}이 나와요.",
+                "quote": hit[1],
+                "chunk_id": f"{t.item_seq}:{t.section}",
+            })
+    return findings

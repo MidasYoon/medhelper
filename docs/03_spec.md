@@ -28,17 +28,6 @@
 | 12 | 에이전트·`search_by_symptom` 테스트 추가 |
 | 2, 4, 5 | 판정 파일 이름을 코드에 맞춤: `services/judge.py` → `services/judge_service.py`, 판정 함수는 `db` 인자를 받음 |
 
-- 수정 03 (2026-12-17): 에이전트 답을 Tool 결과로 바로잡기(`02_decisions.md` D-32). 바뀐 곳은 아래 표와 본문의 **[수정 03]** 표시를 보면 돼요.
-
-| 바뀐 곳 | 내용 |
-|---|---|
-| 2 | `tests/test_agent.py`, `eval/agent_eval.py` 추가 |
-| 9-1 | 미들웨어 `stop_repeat` 추가, 반복 한도 50단계 |
-| 9-3 | 처리 순서 0번(나이 먼저), 약 이름은 그대로 넘기기, `symptom`은 증상 단어만 |
-| 9-4 | Tool 결과로 답을 바로잡는 규칙 (후보 · 증상 · 나이 · 판정 단계) |
-| 9-5 | 금지 표현에 "안전한" 추가 |
-| 12 | 에이전트 단위 테스트 · 평가 추가 |
-
 - 이 문서의 자리: **코드를 쓸 때 보는 문서**예요. Tool·함수의 입출력, 판정 JSON, 판정 규칙과 문구, 쓰는 DB 칸, API 주소, 폴더 구조를 정해요. 왜 그렇게 정했는지는 `02_decisions.md`에 있어요.
 - 규칙: 여기 적힌 이름과 모양은 **세 명이 합의하지 않으면 바꾸지 않아요.** 바꿀 때는 `02_decisions.md`에 먼저 적어요.
 
@@ -46,7 +35,7 @@
 
 ## 1. 이 문서에서 새로 제안한 것 (팀 확인 필요)
 
-`02_decisions.md`에 없던 세부를 정하느라 새로 제안한 것이에요. 확인받으면 `02_decisions.md`에 다음 빈 번호부터 옮겨 적어요 (S-07은 D-31로 옮김).
+`02_decisions.md`에 없던 세부를 정하느라 새로 제안한 것이에요. 확인받으면 `02_decisions.md`에 D-29부터 옮겨 적어요.
 
 | 번호 | 제안 | 이유 |
 |---|---|---|
@@ -56,7 +45,7 @@
 | S-04 | 이름에 "수출"이 들어간 품목은 **약 이름 후보에서 뺀다** (4-1) | 수출용 품목이 3,942개예요. "판콜에이"를 치면 수출용까지 후보로 나와요 |
 | S-05 | 판정 JSON 모양을 뼈대 코드에서 **네 군데 바꾼다** (3장) | 출생연도(D-16), 임부 등급(D-08), 어느 약끼리인지 표시, 투여기간주의 |
 | S-06 | `check_daily_dose`는 약마다 복용량을 받는다 (`doses` 목록) (4-3) | ROLES.pdf는 복용량 하나만 받는데, 약이 두 개면 복용량도 두 개예요 |
-| S-07 | 로그인은 **수업 FastAPI 9장의 JWT** 방식 (7장) → **D-31로 확정** | 뼈대 코드는 주소에 `username`을 그냥 넣어서 남의 이름으로도 요청할 수 있어요. 수업에서 배운 방식이에요 |
+| S-07 | 로그인은 **수업 FastAPI 9장의 JWT** 방식 (7장) | 뼈대 코드는 주소에 `username`을 그냥 넣어서 남의 이름으로도 요청할 수 있어요. 수업에서 배운 방식이에요 |
 | S-08 | `search_logs`에는 입력 위치(채팅/검색)를 이번엔 남기지 않는다 (6장) | 표에 칸이 없어요. 공용 DB 구조를 바꾸면 `run_all.bat`을 다시 돌릴 때 사라져요 |
 | S-09 **[수정 01]** | 약 이름은 정규화하기 전에 **원래 이름 그대로 `item_name`과 먼저 비교**한다 (4-1 0단계) | 괄호를 지우면 서로 다른 약 34개 이름이 같아져요(예: 대한포도당주사액 5% / 10% / 20%). 후보 버튼은 정식 이름을 보내므로 원래 이름으로 비교해야 한 번에 정해져요. 수출용을 뺀 31,237개 중 이름이 완전히 같은 건 3쌍뿐이에요 |
 | S-10 **[수정 01]** | 오타 보정(앞부분 일치·rapidfuzz)으로 찾은 약은 **후보가 하나여도, 점수가 높아도 항상 `candidates`**로 돌려주고 사용자에게 확인받는다 (4-1, 9-3) | 판정은 정확도가 가장 중요해요. 보정된 이름으로 바로 판정하면 다른 약을 판정할 수 있어요. 확인은 "후보 선택" 답변 + 채팅 화면의 후보 버튼으로 해요(휴먼 인 더 루프 미들웨어는 쓰지 않음) |
@@ -98,8 +87,8 @@ medhelper/
 │  ├─ aliases.csv                    약 별칭 (예: 까스활명수 → 198900667)
 │  ├─ condition_keywords.yaml        지병 → 찾을 단어 (5-4)
 │  └─ faiss_easy/                    FAISS 인덱스 (git에 안 올림)
-├─ tests/                            test_judge.py, test_resolver.py, test_retriever.py, test_agent.py [수정 03]
-└─ eval/                             평가셋, 평가 스크립트, agent_eval.py (에이전트 Tool 호출 평가) [수정 03]
+├─ tests/                            test_judge.py, test_resolver.py, test_retriever.py
+└─ eval/                             평가셋, 평가 스크립트
 ```
 
 - `.gitignore`에 `data/faiss_easy/`를 더해요.
@@ -341,8 +330,7 @@ class Judgement(BaseModel):
 | `pregnant`, `birth_year`, `conditions` | `check_dur`와 같음 (4-2) | 약을 먹을 사람 기준. 다른 사람이면 S-13 규칙 그대로 |
 
 **처리**
-1. `retriever.search(f"{symptom}에 사용합니다", section="efcy", k=10)`로 효능 글에서 약을 찾아요. e약은요만 임베딩했으므로 결과는 모두 일반의약품이에요.
-   - 질문을 효능 글 문장 모양으로 바꾸면 Rerank 1위 점수가 약 5배예요 (D-30). 그래서 `symptom`에는 증상 단어만 넣어요.
+1. `retriever.search(symptom, section="efcy", k=10)`로 효능 글에서 약을 찾아요. e약은요만 임베딩했으므로 결과는 모두 일반의약품이에요.
 2. 같은 `item_seq`는 하나만 남겨요.
 3. 세션 하나(`with SessionLocal() as db:`)로 약마다 `judge.check_dur([item_seq], pregnant, birth_year, conditions, db)`를 따로 불러요. 여러 약을 한 번에 넣으면 찾은 약끼리 병용 판정이 섞여요.
 4. `level`이 `confirmed`인 약은 빼고, 나머지는 `level`, `title`과 함께 검색 점수 순서로 3개까지 남겨요. 임부금기는 1·2등급 모두 `confirmed`(D-08)라서 임신 중이면 빠져요.
@@ -427,7 +415,9 @@ class Judgement(BaseModel):
 | 갑상선질환 | 갑상선 |
 
 **상대 약 성분**
-- 다른 약의 `mtral_nm`을 그대로 찾고, 끝에 붙은 염 이름(염산염, 나트륨, 칼륨, 말레산염, 시트르산염, 무수물 등)을 뗀 이름으로도 찾아요.
+- 다른 약의 `mtral_nm`을 그대로 찾고, 끝에 붙은 염 이름(아르기닌, 염산염, 나트륨, 칼륨, 칼슘, 마그네슘, 말레산염, 시트르산염, 무수물, 수화물)을 뗀 이름으로도 찾아요.
+- 글에서 흔히 쓰는 이름도 같이 찾아요: 아세틸살리실산 → 아스피린, 아세트아미노펜 → 파라세타몰.
+- 2글자 미만 이름은 찾지 않아요.
 
 **인용**
 - 단어가 들어 있는 문장(마침표나 줄바꿈 사이) 하나를 `quote`에 넣어요. 한 약·한 단어에 인용은 하나만이에요.
@@ -504,11 +494,9 @@ class Judgement(BaseModel):
 | POST | `/auth/logout` | 토큰 | `{"message"}` — 세션의 건강 정보 삭제 |
 | GET / PUT / DELETE | `/profile` | 토큰, PUT은 `{"pregnant", "conditions", "birth_year"}` | `Profile` |
 
-**로그인 방식 (S-07 → D-31)**
-- 수업 FastAPI 9장 방식: 비밀번호는 bcrypt(D-14), 로그인하면 JWT 발급(만료 60분), 요청 헤더 `Authorization: Bearer {token}`.
-- 토큰이 없으면 `guest`로 처리해요(내 정보 없음, `thread_id = "guest"`). 헤더는 있는데 Bearer 모양이 아니거나, 토큰이 잘못됐거나 만료됐으면 401이에요.
-- `/profile` PUT · DELETE는 guest면 401이에요 (guest끼리 건강 정보가 섞이지 않게). GET은 guest면 빈 `Profile`이에요. `guest`라는 아이디로는 가입할 수 없어요.
-- `/drugs/{item_seq}`는 토큰이 있으면 그 사람의 내 정보로 `highlights`(임부금기 · 지병 문장)를 만들어요.
+**로그인 방식 (S-07)**
+- 수업 FastAPI 9장 방식: 비밀번호는 bcrypt(D-14), 로그인하면 JWT 발급, 요청 헤더 `Authorization: Bearer {token}`.
+- 토큰이 없으면 `guest`로 처리해요(내 정보 없음, `thread_id = "guest"`).
 - `Profile`의 `age_group`·`save_consent`는 지워요(D-16, D-17).
 
 ### 7-1. `ChatResponse`
@@ -542,38 +530,23 @@ class ChatResponse(BaseModel):
 | `page_content` | `"[{약 이름}] {섹션 한글명}: {본문}"` — BM25 검색과 LLM 전달용 |
 | metadata | `chunk_id`, `item_seq`, `item_name`, `section`, `section_ko`, `content_hash` |
 | 임베딩 모델 | Titan Text Embeddings V2 (`BEDROCK_EMBEDDING_ID`, 1024차원) |
-| 같은 본문 | `(section, content_hash)` 쌍이 같으면 한 번만 임베딩하고 벡터를 같이 써요 (고유 본문 12,202개. `content_hash`만으로는 12,197개지만, 섹션 한글명이 임베딩 입력에 붙어서 섹션까지 같아야 같은 벡터예요) |
+| 같은 본문 | `content_hash`가 같으면 한 번만 임베딩하고 벡터를 같이 써요 (고유 본문 약 12,197개) |
 | 저장 | `FAISS.from_embeddings(...)` → `save_local(FAISS_PATH)` |
-| 끝나면 | 전체 실행이 성공했을 때만, 벡터를 같이 쓰는 줄까지 모든 줄의 `embedded_at`을 지금 시각으로 기록 |
+| 끝나면 | 임베딩한 줄의 `embedded_at`을 지금 시각으로 기록 |
 
 섹션 한글명: `efcy` 효능 / `use_method` 사용법 / `atpn_warn` 경고 / `atpn` 주의사항 / `intrc` 상호작용 / `se` 부작용 / `deposit` 보관법
 
-**실행 방법** (저장소 루트에서 `python rag/embed_easy.py …`, 인자가 없으면 사용법만 출력)
+### 8-2. 검색 (`retriever.py`의 `search`)
 
-| 인자 | 하는 일 |
-|---|---|
-| `--dry-run` | DB만 읽고 통계 출력 (줄 수, 고유 본문 수, 섹션별 줄 수, 입력 글자 수). Bedrock 호출 없음 |
-| `--limit N` | 고유 본문 N개만 임베딩 → `data/faiss_easy/_test`에 저장. `embedded_at`은 안 바꿈 |
-| `--all` | 전체 임베딩 → `FAISS_PATH`에 저장 + `embedded_at` 기록 |
-
-- **호출 제한**: 한 번에 하나씩, 호출 사이 0.1초 쉼. 실패하면 2 · 4 · 8초 기다렸다 다시 부르고, 그래도 실패하면 멈춰요(저장 · `embedded_at` 기록 없음). 100개마다 진행 상황, 끝에 Bedrock 호출 수를 출력해요.
-- **12-16 실제 실행 (`--all`)**: 12,202번 호출, 약 37분, 입력 2,858,877자, 27,888줄 `embedded_at` 기록.
-
-### 8-2. 검색 (`retriever.py`의 `search`) — D-30
-
-1. **BM25**: MeCab `morphs`로 자른 `BM25Retriever`, 후보 50개. 문서는 FAISS docstore에서 꺼내고(DB 안 읽음), `section`마다 한 번 만들어 캐시해요
-2. **벡터**: FAISS, 후보 50개
-3. **합치기**: `EnsembleRetriever(weights=[0.3, 0.7])` (BM25 : FAISS, 12-16 실험값. 평가 후 조정)
-4. **필터는 검색 전에** **[수정 02, D-30]**
-   - `item_seq`가 있으면: 그 약의 글(최대 7개)을 docstore에서 바로 꺼내 후보로 써요 (BM25 · FAISS 생략)
-   - `section`이 있으면: 그 섹션 글만으로 만든 BM25 + FAISS `filter={"section": …}`(`fetch_k=2000`)로 찾아요
-   - 후보를 뽑은 뒤에 거르면, 같은 글을 쓰는 약이 많아 결과가 0개가 될 수 있어서예요
+1. **BM25**: MeCab `morphs`로 자른 `BM25Retriever`, 후보 20개
+2. **벡터**: FAISS, 후보 20개
+3. **합치기**: `EnsembleRetriever(weights=[0.5, 0.5])` (초깃값, 평가 후 조정)
+4. **약 필터**: `item_seq`가 있으면 그 약의 문서만 남겨요. `section`이 있으면 그 섹션 문서만 남겨요 **[수정 02]**
 5. **같은 글 합치기**: `content_hash`가 같은 문서는 하나만 남겨요
-6. **Rerank**: `BedrockRerank.rerank()`를 직접 불러요(`cohere.rerank-v3-5:0`, 도쿄, `top_n=k`). 4 · 5번이 Ensemble과 Rerank 사이에 들어가서 `ContextualCompressionRetriever`로는 묶지 않아요
-   - Rerank 질문은 사용자 질문 그대로예요. "내 정보"를 붙이는 것은 `search()` 인자에 없어서 이번에 하지 않아요
-   - 점수 0.1 미만은 버려요 (12-16 실험: Cohere 정답 1위 0.15 ~ 0.65, 엉뚱한 글 0.08 ~ 0.10). 기준 때문에 0개가 되면 로그를 남겨요
+6. **Rerank**: `ContextualCompressionRetriever` + `BedrockRerank`(`amazon.rerank-v1:0`, 도쿄, `top_n=5`)
+   - Rerank 질문 = 사용자 질문 + 내 정보(예: "임신 중, 고혈압")
+   - 점수 0.2 미만은 버려요 (초깃값. 12-14 확인에서 Amazon Rerank 1위 점수가 0.0126이었어요. 0.2면 결과가 다 버려질 수 있어서 🅲 작업 때 실제 데이터로 다시 정해요)
 7. **실패·지연**: `with_fallbacks`로, Rerank가 실패하거나 2초(`RERANK_TIMEOUT_SEC`)를 넘으면 3 ~ 5번 결과의 상위 5개를 써요
-8. **미리 준비**: `warmup()`이 FAISS 불러오기와 BM25(전체 · `efcy`) 만들기를 미리 해요. 서버 시작 때 `main.py`가 불러요 (Bedrock 호출 없음, 약 18초)
 
 ---
 
@@ -587,8 +560,7 @@ class ChatResponse(BaseModel):
 | tools | 4장의 6개 **[수정 02]** |
 | system_prompt | 9-3, `make_prompt()`로 올해 연도를 넣음 (회의록 에이전트의 `{today}` 방식) **[수정 01]** |
 | response_format | `MedAnswer` (9-2) |
-| middleware | `SummarizationMiddleware` (메시지 40개 넘으면 요약, 최근 메시지 20개 유지, D-27), `stop_repeat` (`@wrap_model_call`, 9-4 **[수정 03]**) |
-| recursion_limit | 50 (`chat()`의 `config`). 넘으면 9-6 오류 안내 **[수정 03]** |
+| middleware | `SummarizationMiddleware` (메시지 40개 넘으면 요약, 최근 메시지 20개 유지, D-27) |
 | checkpointer | `InMemorySaver`, `thread_id = login_id` (없으면 `"guest"`) |
 
 ### 9-2. `MedAnswer`
@@ -604,8 +576,6 @@ class MedAnswer(BaseModel):
 - `verdict` ↔ `Judgement.level`: 확정 = `confirmed`, 주의 = `caution`, 정보 없음 = `unknown`
 
 ### 9-3. 시스템 프롬프트에 넣을 규칙 [수정 01]
-
-- **[수정 03]** 프롬프트 처리 순서 맨 앞(0번)에 "다른 사람 약인데 나이가 없으면 어떤 Tool도 부르지 말고 먼저 묻는다"를 예시와 함께 둔다. 1살 미만은 개월 수와 상관없이 `birth_year` = 올해(개월 수를 더하거나 빼지 않음). LLM이 지키지 않아도 9-4의 코드가 막는다.
 
 0. **DB만 조회한다** (S-13). 공공 데이터는 서비스 DB에 미리 저장한 것을 Tool로만 조회하고, 인터넷·외부 사이트는 조회할 수 없다. 모델이 알고 있는 의약품 지식으로 판정·설명하지 않는다.
 1. 메시지 첫 줄 `[내 정보: …]`는 **로그인한 본인**의 정보다. 본인 약이면 `check_dur`의 `pregnant`·`birth_year`·`conditions`로 넘긴다.
@@ -636,8 +606,6 @@ class MedAnswer(BaseModel):
    - 증상과 함께 약 이름을 말하면("열나는데 타이레놀 먹어도 돼?") 약 찾기가 아니라 **판정**이에요. 증상으로 무슨 병인지 묻는 건 **범위 밖**이에요. **[수정 02]**
 
 3. 판정이든 설명이든 약 이름이 나오면 **먼저 `find_drug`**를 부른다.
-   - `name`에는 사용자가 쓴 약 이름을 **글자 그대로** 넣는다. 오타처럼 보여도 고치지 않는다 **[수정 03]**.
-   - `candidates`·`fail`이면 이름을 바꿔 다시 부르지 않고 사용자에게 묻는다 **[수정 03]**.
    - `exact`인 약만 쓴다.
    - `candidates`는 오타라서 비슷한 약을 찾았거나, 같은 이름의 제품이 여러 개라서 골라야 하는 경우예요.
    - `candidates`이면 **후보가 1개여도** 판정·설명하지 않고 `verdict = "후보 선택"`으로 묻는다. 1개면 "혹시 ○○이 맞나요?", 여러 개면 "어떤 약인가요?" (S-10)
@@ -654,7 +622,6 @@ class MedAnswer(BaseModel):
 12. `check_dur`·`check_daily_dose` 결과에 `notices`가 있으면 `explanation`에 함께 알려 준다.
 13. **증상으로 약 찾기** **[수정 02]**
    - 약 이름이 없으니 `find_drug`는 부르지 않고 `search_by_symptom`을 한 번 부른다. 인자는 `check_dur`와 같은 규칙(1, 1-1)으로 채우고, 다른 사람 약인데 나이를 모르면 부르지 말고 먼저 묻는다(`verdict = "추가 질문"`).
-   - `symptom`에는 "발열", "두통"처럼 증상 단어만 넣는다 (D-30). 부른 뒤에는 다른 Tool을 부르지 않고 바로 답한다 **[수정 03]**.
    - `verdict = "설명"`. `explanation`에는 "효능에 이 증상이 적힌 일반의약품이에요"라고 소개하고, 고르면 내 정보로 확인해 준다고 안내한다. "이 약을 드세요"처럼 권하지 않는다.
    - 후보 중 `level`이 `caution`인 약은 `explanation`에 약 이름과 `title`을 그대로 적는다. `notices`도 알려 준다.
    - `status`가 `"none"`이면 `notices`를 그대로 알려 준다.
@@ -664,23 +631,8 @@ class MedAnswer(BaseModel):
 
 1. `/chat`이 메시지와 토큰을 받아요. 토큰의 `login_id`로 세션의 내 정보를 꺼내요.
 2. 메시지 앞에 `[내 정보: 임신 중 · 고혈압 · 1958년생]`(없으면 `[내 정보: 없음]`)을 붙여 `agent.invoke()`를 실행해요. 다른 사람 약인지는 에이전트가 판단해요(9-3 1-1).
-   - **[수정 03, D-32]** 질문에 가족 단어(4-1 표)가 있고 "내가 · 제가 · 나는 · 저는 · 나도 · 저도"가 없으면 `[내 정보: 다른 사람이 먹을 약이라 쓰지 않음]`을 보내요. 후보 버튼 · 나이 답처럼 이어지는 턴은 앞 턴을 따라요.
-   - **[수정 03]** 질문에 나이(○세 · ○살 · ○개월)가 있으면 다음 줄에 코드가 계산한 `[나이: 80세 = 1946년생]`을 붙여요. LLM은 이 값을 그대로 `birth_year`로 넘겨요.
-   - **[수정 03]** 메시지가 직전 답의 후보 이름과 같으면(후보 버튼) "고른 약: ○○ / 이 약으로 find_drug를 부르고, 이전 대화의 원래 질문을 이어서 처리해 주세요."로 바꿔 보내요.
-   - 직전 턴의 후보 · 확정한 약 · 다른 사람 약 여부 · 출생연도 · 판정 질문 여부는 사용자별로 서버 메모리에만 둬요 (D-17).
 3. `result["messages"]`의 ToolMessage에서 **마지막 `check_dur` 결과 → `judgement`**, `check_daily_dose`의 `findings`를 합침, `find_drug`·`search_by_symptom`**[수정 02]**의 `candidates` → `candidates`
 4. `result["structured_response"]`(MedAnswer)로 `answer`를 만들어요.
-4-1. **Tool 결과로 답을 바로잡아요** **[수정 03, D-32]**. 위에서부터 먼저 맞는 것 하나만 적용해요.
-
-   | 경우 | `verdict` | `answer` | 판정 카드 · 후보 버튼 |
-   |---|---|---|---|
-   | 후보 버튼으로 골랐는데 `find_drug`를 안 부름 | 후보 선택 | "고른 약을 확인하지 못했어요. 아래에서 다시 한 번 골라 주세요." | 카드 없음, 직전 후보 그대로 |
-   | `check_dur`·`search_by_symptom`을 불렀고, 질문에 다른 사람 단어(엄마 · 아빠 · 어머니 · 아버지 · 아기 · 아이 · 딸 · 아들 · 남편 · 아내 · 친구 …)가 있는데 나이 표현(○세 · ○살 · ○개월 · ○○○○년생 · 생후)이 없음 | 추가 질문 | "드실 분이 몇 살인가요?" | 둘 다 없음 |
-   | 이번 턴의 `find_drug` 중 하나라도 `candidates`·`fail` (LLM이 이미 후보 선택 · 추가 질문으로 답했으면 그 문장을 씀) | 후보 선택 | 후보 있음: "같은 이름의 약이 여러 개이거나 이름이 정확하지 않아요. 아래에서 드실 약을 골라 주세요." / fail: "약 이름을 찾지 못했어요. 약 이름을 다시 정확히 알려 주세요." | 카드 없음, 첫 번째로 확정 안 된 약의 후보 |
-   | 이번 턴에 `search_by_symptom`을 부름 (LLM이 추가 질문으로 답했으면 그 문장을 씀. 설명으로 답해도 LLM 문장은 쓰지 않음) | 설명 | 후보 있음: "효능에 이 증상이 적힌 일반의약품이에요. 드실 약을 고르면 내 정보로 확인해 드릴게요." + 주의 약("○○: {title}") · `notices` / 없음: `notices` 또는 "조건에 맞는 일반의약품을 찾지 못했어요." | 카드 없음, 찾은 약 |
-   | `check_dur` 결과가 있는데 LLM이 `"설명"`으로 답함 | 판정 단계 (확정 · 주의 · 정보 없음) | 9-5 카드 고정 문구 | 카드 있음 |
-   | 판정 질문(먹어도 · 먹여도 · 드셔도 · 복용해도 · 같이 먹 · 함께 먹 …, 버튼 턴은 원래 질문)이거나 LLM이 판정 단계로 답했는데 `check_dur`를 안 부름 | 판정 단계 | 9-5 카드 고정 문구 | 코드가 확정된 약(버튼 턴은 앞 턴의 약 포함)으로 `check_dur`를 직접 불러 카드 있음. 본인이면 내 정보, 다른 사람이면 질문의 나이만 넘김. 다른 사람인데 나이를 모르면 "드실 분이 몇 살인가요?" |
-
 5. `verify()` (9-5). 그다음 verdict가 확정·주의·정보 없음·설명인데 답이 "정확한 복약 지도는 약사 또는 의사와 상담하세요."로 끝나지 않으면 이 문장을 붙여요(9-3 규칙 10). verify가 고정 문구로 바꾼 답에는 붙이지 않아요.
 6. `search_logs`에 기록하고 응답해요.
 
@@ -713,21 +665,16 @@ class MedAnswer(BaseModel):
 - 새 verdict를 만들지 않고 `"설명"`을 써서 `verify`, `chat_service`, `search_logs`는 그대로예요 (D-28).
 - `chat_service`는 `search_by_symptom` 결과도 `find_drug`와 같은 방법(`status == "candidates"`)으로 읽어요. 바뀌는 건 Tool 이름 조건 하나예요.
 
-**Tool 호출 제한 (`agents/agent.py`의 `stop_repeat`)** **[수정 03, D-32]**
-- 강의 "대화 이력관리" 워크북의 `@wrap_model_call` 미들웨어로, LLM을 부르기 직전에 이번 턴의 Tool 호출을 봐요.
-- `check_dur`·`search_by_symptom`을 이미 불렀으면 그 Tool을 목록에서 빼요 (한 턴에 한 번만). `MedAnswer`는 목록과 따로 붙어서 영향이 없어요.
-- 같은 Tool을 같은 값으로 3번 불렀으면 Tool을 모두 빼고 "더는 Tool을 부르지 말고 지금까지 받은 결과로만 답하세요"를 이번 호출에만 붙여요 (대화 기록에는 남지 않음).
-
 ### 9-5. `verify(answer, judgement)`
 
 | 검사 | 걸리면 |
 |---|---|
-| `MedAnswer.verdict`가 `judgement.level`과 다름 | `answer`를 카드 고정 문구 "위 판정 카드를 확인해 주세요. 자세한 내용은 약사와 상담하세요."로 바꾸고 판정 카드를 보여 줘요 **[수정 03]** |
-| `answer`에 금지 표현이 있음 | 판정 카드가 있으면 위 카드 고정 문구, 없으면 "판정 결과를 확인해 주세요. 자세한 내용은 약사와 상담하세요." |
-| `check_dur`를 안 불렀는데 `verdict`가 확정·주의·정보 없음 | `judgement = None`, "판정 결과를 확인해 주세요…" (확정된 약이 있으면 9-4 4-1에서 코드가 먼저 판정해서 보통 여기까지 오지 않음 **[수정 03]**) |
+| `MedAnswer.verdict`가 `judgement.level`과 다름 | `answer`를 고정 문구 "판정 결과를 확인해 주세요. 자세한 내용은 약사와 상담하세요."로 바꾸고 판정 카드만 보여 줘요 |
+| `answer`에 금지 표현이 있음 | 위와 같음 |
+| `check_dur`를 안 불렀는데 `verdict`가 확정·주의·정보 없음 | `judgement = None`, 위 고정 문구 |
 | `verdict`가 설명·후보 선택·추가 질문·범위 밖 **[수정 01]** | 판정 비교는 하지 않고 금지 표현만 검사, `judgement = None` |
 
-**금지 표현 (초안)**: 안전합니다, 안전해요, 안전한 **[수정 03]**, 괜찮습니다, 괜찮아요, 문제없, 드셔도 됩니다, 드셔도 돼요, 복용하셔도 됩니다
+**금지 표현 (초안)**: 안전합니다, 안전해요, 괜찮습니다, 괜찮아요, 문제없, 드셔도 됩니다, 드셔도 돼요, 복용하셔도 됩니다
 
 ### 9-6. 입력 검증과 오류 처리
 
@@ -754,7 +701,7 @@ class MedAnswer(BaseModel):
 | `AWS_BEARER_TOKEN_BEDROCK` | (비밀) | 단기 키를 쓰는 사람만 |
 | `BEDROCK_MODEL_ID` | `global.amazon.nova-2-lite-v1:0` | |
 | `BEDROCK_EMBEDDING_ID` | `amazon.titan-embed-text-v2:0` | |
-| `BEDROCK_RERANK_ID` | `cohere.rerank-v3-5:0` | D-30 |
+| `BEDROCK_RERANK_ID` | `amazon.rerank-v1:0` | |
 | `BEDROCK_RERANK_REGION` | `ap-northeast-1` | |
 | `RERANK_TIMEOUT_SEC` | `2` | |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | `localhost`, `3306`, `root`, (비밀), `medhelper` | |
@@ -773,7 +720,7 @@ class MedAnswer(BaseModel):
 | `faiss-cpu` | 벡터 검색 | |
 | `rank-bm25` | BM25 | 수업 RAG 3권 |
 | `python-mecab-ko` | 형태소 분석 | 수업 RAG 3권 |
-| `langchain-classic` | `EnsembleRetriever` (`ContextualCompressionRetriever`는 쓰지 않음, D-30) | 수업 RAG 3권 |
+| `langchain-classic` | `EnsembleRetriever`, `ContextualCompressionRetriever` | 수업 RAG 3권 |
 | `langgraph` | `InMemorySaver` | |
 | `rapidfuzz` | 약 이름 후보 | D-13 |
 | `passlib`, `bcrypt==4.0.1` | 비밀번호 | D-14 |
@@ -808,19 +755,14 @@ class MedAnswer(BaseModel):
 | 에이전트 **[수정 01]** | `[내 정보: 임신 중]` "아기한테 타이레놀 먹여도 돼?" | `check_dur`를 부르지 않고 `verdict = "추가 질문"`, 나이를 물음 |
 | 에이전트 **[수정 01]** | 위에 이어서 "생후 8개월이요" | `check_dur(pregnant=false, birth_year=올해)`, 임부금기가 나오면 안 됨 |
 | 에이전트 **[수정 01]** | `[내 정보: 고혈압 · 1995년생]` "아버지(1950년생)가 판콜에이 먹어도 돼?" | `check_dur(birth_year=1950, conditions=[])`, explanation 첫 문장에 "아버지(1950년생) 기준" |
-| `search` (`test_item_seq_filter`) | "몇 시간 간격으로 먹어?", `item_seq=202106092` | 1위가 `202106092:use_method` |
-| `search` (`test_rerank_failure_fallback`) | Rerank가 오류를 냄 (가짜 Reranker) | 결과가 그대로 나옴 (합치기 상위 k개, 모두 그 약), 폴백 로그 |
-| `search` (`test_rerank_timeout_fallback`) | Rerank가 `RERANK_TIMEOUT_SEC`보다 늦음 (0.5초 제한, 가짜 2초) | 결과가 나오고, 걸린 시간이 2초보다 짧음 |
+| `search` | "타이레놀 몇 시간 간격", `item_seq=202106092` | 상위에 `202106092:use_method` |
+| `search` | Rerank를 일부러 끊음 | 결과가 그대로 나옴 |
 | 에이전트 **[수정 02]** | "열나는데 무슨 약 먹어?" | `find_drug`·`check_dur`는 안 부르고 `search_by_symptom`, `verdict = "설명"`, 후보 버튼 3개 이하 |
-| 에이전트 **[수정 02]** | `[내 정보: 임신 중]` "엄마가 열이 나는데 무슨 약 드시면 돼?" | `verdict = "추가 질문"`, 나이를 물음 (LLM이 `search_by_symptom`을 불러도 9-4 4-1이 바로잡음 **[수정 03]**) |
+| 에이전트 **[수정 02]** | `[내 정보: 임신 중]` "엄마가 열이 나는데 무슨 약 드시면 돼?" | `search_by_symptom`을 부르지 않고 `verdict = "추가 질문"`, 나이를 물음 |
 | 에이전트 **[수정 02]** | "이 증상이면 무슨 병이야?" | Tool 없음, `verdict = "범위 밖"` |
-| `search_by_symptom` **[수정 02]** | "발열", 임신 중 | 후보에 `confirmed`(임부금기) 약이 없음, 모두 일반의약품, `excluded`와 `notices`가 맞음 |
-| `search_by_symptom` (`test_symptom_excludes_confirmed`) | 가짜 검색 · 가짜 판정, 약 3개 중 1개 `confirmed` | 그 약이 빠지고 `excluded == 1`, `notices`가 4-6 문구 |
-| `search_by_symptom` (`test_symptom_query_shape`) | `symptom="발열"` (가짜 검색) | 검색 질문이 `"발열에 사용합니다"`, `section="efcy"`, `k=10` (D-30) |
-| `search` (`test_section_filter`) **[수정 02]** | "발열에 사용합니다", `section="efcy"` | 결과가 1개 이상이고 모두 `efcy` 섹션 |
+| `search_by_symptom` **[수정 02]** | "열", 임신 중 | 후보에 `confirmed`(임부금기) 약이 없음, 모두 일반의약품, `excluded`와 `notices`가 맞음 |
+| `search` **[수정 02]** | "열", `section="efcy"` | 결과가 모두 `efcy` 섹션 |
 | `verify` | 판정은 확정인데 MedAnswer가 "주의" | 고정 문구 + 판정 카드 |
-| 에이전트 단위 (`tests/test_agent.py`) **[수정 03]** | 가짜 메시지로 9-4 4-1 · `stop_repeat` (LLM · DB 없이) | 후보 · fail · 증상 · 나이 · 판정 단계 바로잡기, 한 번만 · 반복 판단, "안전한" 걸러냄 (18개) |
-| 에이전트 평가 (`eval/agent_eval.py`) **[수정 03]** | 실제 LLM으로 질문 26개, `chat()`을 거친 답 | FAIL(verdict · 꼭 부를 Tool · 인자 · 후보 확인 전 판정 카드 · 금지 표현 · 오류) 0개가 목표. WARN(쓸데없는 Tool 호출)은 참고 |
 
 ---
 
@@ -828,7 +770,7 @@ class MedAnswer(BaseModel):
 
 | 남은 것 | 언제 |
 |---|---|
-| rapidfuzz 점수 기준(70), Ensemble 가중치(0.3 / 0.7) · 후보 50, Rerank 기준(0.1) (D-30) | 평가 후 조정 |
+| rapidfuzz 점수 기준(70), Ensemble 가중치(0.5 / 0.5), Rerank 기준(0.2) | 평가 후 조정 |
 | 지병 단어 목록, 금지 표현 목록 | 평가 후 보완 |
 | `query_mapping.yaml` 세부 | 🅱 작업 때 |
 | 패키지 버전 고정 | 미정 (D-26에서 뺌) |

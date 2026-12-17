@@ -403,5 +403,41 @@ class TestDailyDose(Base):
         self.assertEqual(set(r), {"findings", "results", "notices"})
 
 
+class InteractionTextTest(unittest.TestCase):
+    CAROL = "200703429"     # 캐롤에프정 (이부프로펜아르기닌)
+    ASPIRIN = "200108429"   # 아스피린프로텍트정100밀리그람
+
+    @classmethod
+    def setUpClass(cls):
+        cls.db = SessionLocal()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close()
+
+    def inter(self, r):
+        return [f for f in r["findings"] if f["type"] == "interaction_text"]
+
+    def test_both_sides_found(self):
+        r = check_dur([self.CAROL, self.ASPIRIN], False, None, [], self.db)
+        self.assertEqual(r["level"], "caution")
+        found = self.inter(r)
+        self.assertEqual(len(found), 2)
+        quotes = {f["item_seqs"][0]: f["quote"] for f in found}
+        self.assertIn("아스피린", quotes[self.CAROL])
+        self.assertIn("이부프로펜", quotes[self.ASPIRIN])
+        for f in found:
+            self.assertEqual(f["level"], "caution")
+            self.assertTrue(f["chunk_id"].startswith(f["item_seqs"][0] + ":"))
+
+    def test_single_drug_has_none(self):
+        r = check_dur([self.CAROL], False, None, [], self.db)
+        self.assertEqual(self.inter(r), [])
+
+    def test_confirmed_stays_confirmed(self):
+        r = check_dur([PANCOL, TYLENOL], False, None, [], self.db)
+        self.assertEqual(r["level"], "confirmed")
+
+
 if __name__ == "__main__":
     unittest.main()
