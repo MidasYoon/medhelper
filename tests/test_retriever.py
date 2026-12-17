@@ -164,6 +164,7 @@ def test_rerank_failure_fallback():
         results = retriever.search("몇 시간 간격으로 먹어?", item_seq="202106092", k=3)
     _check_fallback_results(results)
     assert any("Rerank 실패" in m for m in recorder.messages), "폴백 로그 없음"
+    assert any("RuntimeError" in m for m in recorder.messages), "폴백 로그에 실패 이유 없음"
 
 
 def test_rerank_timeout_fallback():
@@ -181,6 +182,7 @@ def test_rerank_timeout_fallback():
     _check_fallback_results(results)
     assert elapsed < fake_sleep, f"시간 제한이 안 걸림 ({elapsed:.2f}초)"
     assert any("Rerank 실패" in m for m in recorder.messages), "폴백 로그 없음"
+    assert any("시간 초과" in m for m in recorder.messages), "폴백 로그에 시간 초과 없음"
 
 
 if __name__ == "__main__":
