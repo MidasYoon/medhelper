@@ -185,6 +185,17 @@ def test_rerank_timeout_fallback():
     assert any("시간 초과" in m for m in recorder.messages), "폴백 로그에 시간 초과 없음"
 
 
+def test_item_seq_ignores_min_score():
+    # item_seq 가 있으면 Rerank 기준(0.1)을 쓰지 않음 (D-33). 가짜 Reranker 라 Bedrock 호출 0번
+    def low():
+        return [{"index": 0, "relevance_score": 0.05}]
+
+    with _fake_reranker_env(low):
+        results = retriever.search("먹으면 졸려?", item_seq="202106092", k=3)
+    assert len(results) >= 1, "기준 때문에 결과 0개"
+    assert results[0]["score"] == 0.05, results[0]["score"]
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING, format="  [%(levelname)s] %(name)s: %(message)s")
     tests = [
@@ -194,6 +205,7 @@ if __name__ == "__main__":
         test_symptom_query_shape,
         test_rerank_failure_fallback,
         test_rerank_timeout_fallback,
+        test_item_seq_ignores_min_score,
     ]
     failed = 0
     for t in tests:

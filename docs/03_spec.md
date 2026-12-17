@@ -571,7 +571,7 @@ class ChatResponse(BaseModel):
 5. **같은 글 합치기**: `content_hash`가 같은 문서는 하나만 남겨요
 6. **Rerank**: `BedrockRerank.rerank()`를 직접 불러요(`cohere.rerank-v3-5:0`, 도쿄, `top_n=k`). 4 · 5번이 Ensemble과 Rerank 사이에 들어가서 `ContextualCompressionRetriever`로는 묶지 않아요
    - Rerank 질문은 사용자 질문 그대로예요. "내 정보"를 붙이는 것은 `search()` 인자에 없어서 이번에 하지 않아요
-   - 점수 0.1 미만은 버려요 (12-16 실험: Cohere 정답 1위 0.15 ~ 0.65, 엉뚱한 글 0.08 ~ 0.10). 기준 때문에 0개가 되면 로그를 남겨요
+   - 점수 0.1 미만은 버려요 (12-16 실험: Cohere 정답 1위 0.15 ~ 0.65, 엉뚱한 글 0.08 ~ 0.10). 기준 때문에 0개가 되면 로그를 남겨요. 단, item_seq가 있으면 기준을 쓰지 않아요 (D-33).
 7. **실패·지연**: `with_fallbacks`로, Rerank가 실패하거나 2초(`RERANK_TIMEOUT_SEC`)를 넘으면 3 ~ 5번 결과의 상위 5개를 써요. 폴백할 때 로그에 이유(오류 종류 · 메시지, 또는 시간 초과)를 남겨요.
 8. **미리 준비**: `warmup()`이 FAISS 불러오기와 BM25(전체 · `efcy`) 만들기를 미리 해요. 서버 시작 때 `main.py`가 불러요 (Bedrock 호출 없음, 약 18초)
 
