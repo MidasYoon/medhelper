@@ -15,10 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage  # noqa: E402
 
-from agents.agent import is_repeating, read_tool_results  # noqa: E402
+from agents.agent import is_repeating, read_tool_results, used_once_tools  # noqa: E402
 from agents.prompts import MedAnswer  # noqa: E402
 from schemas.chat_schema import ChatRequest  # noqa: E402
 from services import chat_service  # noqa: E402
+from services.verify import FIXED_ANSWER, verify  # noqa: E402
 
 _CANDIDATES = [
     {"item_seq": "202106092", "item_name": "타이레놀정500밀리그람(아세트아미노펜)", "score": 0.9},
@@ -130,6 +131,22 @@ def test_repeat_only_this_turn():
     assert not is_repeating(messages)
 
 
+def test_once_tools_used():
+    # check_dur · search_by_symptom 은 한 번 부르면 이번 턴에 다시 못 부름
+    messages = [
+        HumanMessage("열나는데 무슨 약 먹어?"),
+        _call("search_by_symptom", {"symptom": "발열"}),
+        _call("find_drug", {"name": "타이레놀"}),
+    ]
+    assert used_once_tools(messages) == {"search_by_symptom"}
+    assert used_once_tools([HumanMessage("앞 질문"), _call("check_dur", {}), HumanMessage("다음 질문")]) == set()
+
+
+def test_banned_safe_word():
+    answer, _ = verify("설명", "타이레놀이 안전한 해열제예요.", None)
+    assert answer == FIXED_ANSWER
+
+
 class _FakeAgent:
     # agent.invoke 대신 정해 둔 메시지와 MedAnswer 를 돌려줌
     def __init__(self, tool_messages, med):
@@ -141,11 +158,11 @@ class _FakeAgent:
         return {"messages": [human] + self.tool_messages, "structured_response": self.med}
 
 
-def _chat(tool_messages, med):
+def _chat(tool_messages, med, question="질문"):
     original = chat_service.agent
     chat_service.agent = _FakeAgent(tool_messages, med)
     try:
-        return chat_service.chat(ChatRequest(message="질문"), "guest")
+        return chat_service.chat(ChatRequest(message=question), "guest")
     finally:
         chat_service.agent = original
 
@@ -177,6 +194,40 @@ def test_chat_symptom_answer():
     )
     assert res.answer.startswith(chat_service.SYMPTOM_ANSWER)
     assert res.judgement is None
+
+
+def test_chat_asks_age_for_other_person():
+    # 엄마 약인데 나이 없이 판정했으면 판정 카드를 버리고 나이부터 물음
+    med = MedAnswer(verdict="확정", explanation="함께 드시지 마세요.")
+    tools = [_call("check_dur", {"item_seqs": ["196800036"]}), _tool("check_dur", _JUDGEMENT)]
+    res = _chat(tools, med, "엄마가 판콜에이 드셔도 돼?")
+    assert res.answer == chat_service.AGE_ANSWER
+    assert res.judgement is None
+
+
+def test_chat_age_given():
+    # 나이가 있으면 그대로 판정
+    med = MedAnswer(verdict="확정", explanation="함께 드시지 마세요.")
+    tools = [_call("check_dur", {"item_seqs": ["196800036"]}), _tool("check_dur", _JUDGEMENT)]
+    res = _chat(tools, med, "엄마가 1960년생인데 판콜에이 드셔도 돼?")
+    assert res.judgement is not None
+
+
+def test_chat_other_person_explanation():
+    # 판정 · 약 찾기를 안 했으면 (설명 질문) 나이를 묻지 않음
+    med = MedAnswer(verdict="설명", explanation="실온에 보관해요.")
+    tools = [_call("search_drug_info", {"query": "보관"}), _tool("search_drug_info", "실온 보관")]
+    res = _chat(tools, med, "엄마가 먹는 판콜에이 보관은 어떻게 해?")
+    assert res.answer.startswith("실온에 보관해요.")
+
+
+def test_chat_judged_but_explained():
+    # check_dur 를 불러 놓고 설명으로 답하면 판정 단계로 바꾸고 카드를 보여 줌
+    med = MedAnswer(verdict="설명", explanation="임신 중에도 먹을 수 있어요.")
+    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "unknown", "title": "확인 안 됨"})]
+    res = _chat(tools, med)
+    assert res.answer == FIXED_ANSWER
+    assert res.judgement.level == "unknown"
 
 
 if __name__ == "__main__":

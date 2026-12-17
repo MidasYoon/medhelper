@@ -19,23 +19,41 @@ SEARCH_TOOLS = [search_drug_info, search_by_symptom]
 REPEAT_LIMIT = 3
 STOP_REPEAT = "같은 Tool을 같은 값으로 여러 번 불렀어요. 더는 Tool을 부르지 말고 지금까지 받은 결과로만 답하세요."
 
+# 한 턴에 한 번만 부르는 Tool
+ONCE_TOOLS = {"check_dur", "search_by_symptom"}
 
-def is_repeating(messages: list) -> bool:
-    # 이번 턴에 같은 Tool 을 같은 값으로 REPEAT_LIMIT 번 이상 불렀는지
+
+def turn_calls(messages: list) -> list[tuple[str, str]]:
+    # 이번 턴에 부른 Tool 이름과 값
     calls = []
     for msg in reversed(messages):
         if isinstance(msg, HumanMessage):
             break
         if isinstance(msg, AIMessage):
             calls += [(c["name"], json.dumps(c["args"], sort_keys=True, ensure_ascii=False)) for c in msg.tool_calls]
+    return calls
+
+
+def is_repeating(messages: list) -> bool:
+    # 이번 턴에 같은 Tool 을 같은 값으로 REPEAT_LIMIT 번 이상 불렀는지
+    calls = turn_calls(messages)
     return bool(calls) and max(calls.count(c) for c in calls) >= REPEAT_LIMIT
+
+
+def used_once_tools(messages: list) -> set[str]:
+    # 이번 턴에 이미 부른 ONCE_TOOLS
+    return {name for name, _ in turn_calls(messages)} & ONCE_TOOLS
 
 
 @wrap_model_call
 def stop_repeat(request, handler):
+    used = used_once_tools(request.messages)
+    if used:
+        # 한 번 부른 Tool 은 이번 턴에 다시 못 부르게 목록에서 뺌
+        request = request.override(tools=[t for t in request.tools if getattr(t, "name", None) not in used])
     if is_repeating(request.messages):
-        # 이번 LLM 호출에만 붙임 (대화 기록에는 남지 않음)
-        request = request.override(messages=request.messages + [HumanMessage(STOP_REPEAT)])
+        # Tool 을 모두 빼고 답만 하게 함, 안내는 이번 LLM 호출에만 붙임 (대화 기록에는 남지 않음)
+        request = request.override(tools=[], messages=request.messages + [HumanMessage(STOP_REPEAT)])
     return handler(request)
 
 
