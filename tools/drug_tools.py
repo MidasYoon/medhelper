@@ -55,9 +55,11 @@ class DoseItem(BaseModel):
 @tool
 def find_drug(name: str) -> str:
     """사용자가 말한 약 이름 하나를 품목(item_seq)으로 확정한다.
+    name에는 사용자가 쓴 약 이름을 글자 그대로 넣는다. 오타처럼 보여도 고치지 않는다.
     약 이름이 나오면 판정이든 설명이든 다른 Tool보다 먼저 부른다. 이미 확정한 약은 다시 부르지 않는다.
     status 가 exact 인 약만 쓴다. candidates 이면 후보가 1개여도 판정·설명하지 말고 후보를 물어보고,
     fail 이면 약 이름을 다시 물어본다."""
+    
     print("[TOOL 호출] find_drug")
     with SessionLocal() as db:
         drug = resolve_drug(name, db)
@@ -81,8 +83,8 @@ def check_dur(
     birth_year 는 나이만 알면 올해 - 나이, 1살 미만이면 올해로 넘긴다.
     conditions 는 고혈압, 당뇨, 간질환, 신장질환, 위장질환, 천식, 심장질환, 갑상선질환 중에서만 넣는다.
     결과는 판정 JSON 이며 title, detail 문구는 바꾸지 않고 그대로 쓴다."""
+    
     print("[TOOL 호출] check_dur")
-    # TODO: judge.check_dur() 연결
     with SessionLocal() as db:
         result = judge.check_dur(item_seqs, pregnant, birth_year, conditions, db)
     return json.dumps(result, ensure_ascii=False)
@@ -92,8 +94,8 @@ def check_dur(
 def check_daily_dose(doses: list[DoseItem]) -> str:
     """약마다 1회 개수와 하루 횟수를 받아, 겹치는 성분의 하루 합산량이 최대량을 넘는지 계산한다.
     사용자가 개수·횟수를 말했을 때만 부른다."""
+    
     print("[TOOL 호출] check_daily_dose")
-    # TODO: judge.check_daily_dose() 연결
     with SessionLocal() as db:
         result = judge.check_daily_dose(doses, db)
     return json.dumps(result, ensure_ascii=False)
@@ -104,8 +106,8 @@ def get_permit_text(item_seq: str, section: str) -> str:
     """허가 원문을 가져온다. search_drug_info 결과가 "관련 설명을 찾지 못했어요."이거나
     check_dur 결과에서 그 약의 has_easy 가 false 일 때만 부른다.
     section: efcy(효능) / use_method(용법) / atpn(주의사항, 일반의약품만. 전문의약품은 없음)"""
+    
     print("[TOOL 호출] get_permit_text")
-    # TODO: drug_texts 허가 원문 조회
     with SessionLocal() as db:
         body = get_drug_texts(item_seq, section, db)
         return body if body else "허가 원문에 이 항목이 없어요."
