@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { sendChat } from '../api/chat.js'
 import JudgementCard from '../components/JudgementCard.jsx'
-import { useUser } from '../user/userContext.js'
 import styles from './ChatPage.module.css'
 
 const EXAMPLES = [
@@ -12,7 +11,6 @@ const EXAMPLES = [
 ]
 
 function ChatPage() {
-  const { username } = useUser()
   const location = useLocation()
   // 약품 검색에서 "채팅으로 물어보기"로 넘어오면 약 이름을 입력창에 채움
   const [input, setInput] = useState(location.state?.draft ?? '')
@@ -33,7 +31,7 @@ function ChatPage() {
     setInput('')
     setLoading(true)
     try {
-      const res = await sendChat(message, username)
+      const res = await sendChat(message)
       push({
         role: 'bot',
         text: res.answer,
