@@ -83,9 +83,9 @@
 | 파일·폴더 | 주인 |
 |---|---|
 | `main.py`, `core/`, `database/`, `schemas/`, `models/`, `requirements.txt`, `.env.example`, `.gitignore` | **공용** (2번 뒤에는 합의 + 🅰가 고침. 예외: `requirements.txt`의 `botocore[crt]` 추가는 공석현, D-26) |
-| `agents/`, `services/verify.py`, `services/chat_service.py`, `routes/chat_route.py`, `frontend/src/pages/ChatPage.jsx` | 🅰 |
-| `services/name_resolver.py`, `services/judge_service.py`, `tools/drug_tools.py`, `data/aliases.csv`, `data/condition_keywords.yaml`, `data/query_mapping.yaml`, `tests/test_judge.py`, `tests/test_resolver.py`, `eval/` 판정 평가 | 🅱 |
-| `rag/`, `tools/search_tools.py`, `services/drug_service.py`, `routes/drug_route.py`, `frontend/src/pages/SearchPage.jsx`, `services/auth_service.py`, `services/profile_service.py`, `routes/auth_route.py`, `routes/profile_route.py`, `frontend/src/pages/LoginPage.jsx`, `tests/test_retriever.py` | 🅲 |
+| `agents/`, `services/verify.py`, `services/chat_service.py`, `routes/chat_route.py`, `frontend/src/pages/ChatPage.jsx`, `tests/test_agent.py`, `eval/agent_eval.py` (에이전트 Tool 호출 평가) | 🅰 |
+| `services/name_resolver.py`, `services/judge_service.py`, `tools/drug_tools.py`, `data/aliases.csv`, `data/condition_keywords.yaml`, `data/query_mapping.yaml`, `tests/test_judge.py`, `tests/test_judge_cases.py`, `tests/test_resolver.py`, `tests/test_resolver_cases.py`, `eval/` 판정 평가 (`try_*.py`, `typo_cases.csv`) | 🅱 |
+| `rag/`, `tools/search_tools.py`, `services/drug_service.py`, `routes/drug_route.py`, `frontend/src/pages/SearchPage.jsx`, `services/auth_service.py`, `services/profile_service.py`, `routes/auth_route.py`, `routes/profile_route.py`, `frontend/src/pages/LoginPage.jsx`, `tests/test_retriever.py`, `eval/search_eval.py`, `eval/search_cases.csv` (검색 평가) | 🅲 |
 | `docs/`, `CLAUDE.md`, `README.md` | 결정이 생긴 사람이 고치고 셋에게 알림 |
 
 - `frontend/`의 나머지 파일(`App.jsx`, `api/`, `components/` 등) 주인은 화면 작업 시작 때 정해요 (`02_decisions.md` 아직 정하지 않은 것).
