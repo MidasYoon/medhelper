@@ -1,8 +1,9 @@
-"""에이전트 Tool 호출 평가 (질문 26개)
+"""에이전트 Tool 호출 평가 (질문 28개)
 
 python eval/agent_eval.py            전체
 python eval/agent_eval.py 1 15 22    번호만
 python eval/agent_eval.py --out 결과.json
+python eval/agent_eval.py 26 28 --repeat 3   같은 질문을 3번씩 (답이 흔들리는지)
 
 실제 LLM · DB · 검색을 부름 (aws login 필요, 약 5분).
 chat() 를 거쳐 verify 와 후보 · 증상 처리까지 들어간 답으로 봄.
@@ -95,6 +96,12 @@ CASES = [
      "must": ["search_by_symptom"], "verdicts": ["설명"],
      "args": lambda a: a["search_by_symptom"].get("birth_year") in (YEAR - 80, YEAR - 81)
      and not a["search_by_symptom"].get("conditions")},
+    # 증상 찾기 → 후보 버튼 ("<후보1>" 은 앞 답의 첫 번째 후보 이름)
+    {"no": 27, "profile": PREGNANT, "turns": ["열나는데 무슨 약 먹어?", "<후보1>"], "must": ["find_drug", "check_dur"],
+     "verdicts": JUDGE, "card": True, "args": lambda a: a["check_dur"].get("pregnant") is True},
+    {"no": 28, "profile": Profile(conditions=["고혈압"], birth_year=1958), "turns": ["아버지가 80세신데 머리 아플 때 드실 약 있어?", "<후보1>"],
+     "must": ["find_drug", "check_dur"], "verdicts": JUDGE, "card": True,
+     "args": lambda a: a["check_dur"].get("birth_year") in (YEAR - 80, YEAR - 81) and not a["check_dur"].get("conditions")},
 ]
 
 # 개수 · 횟수를 말했는지 (말하지 않았으면 check_daily_dose 를 부르면 안 됨)
@@ -145,6 +152,8 @@ def check(case, res, verdict, calls, statuses):
                 fails.append("인자 다름")
         except KeyError:
             fails.append("인자 볼 Tool 없음")
+    if case.get("card") and res.judgement is None:
+        fails.append("판정 카드 없음")
     if any(s != "exact" for s in statuses) and res.judgement is not None:
         fails.append("후보 확인 전에 판정 카드")
     if "search_by_symptom" in names and res.judgement is not None:
@@ -173,16 +182,24 @@ def main():
         i = args.index("--out")
         out = args[i + 1]
         args = args[:i] + args[i + 2:]
+    repeat = 1
+    if "--repeat" in args:
+        i = args.index("--repeat")
+        repeat = int(args[i + 1])
+        args = args[:i] + args[i + 2:]
     only = {int(x) for x in args}
 
     rows = []
-    for case in sorted(CASES, key=lambda c: c["no"]):
+    for case in sorted(CASES, key=lambda c: c["no"]) * repeat:
         if only and case["no"] not in only:
             continue
         login_id = f"eval-{case['no']}-{time.time()}"
         put_profile(login_id, case.get("profile", NO_INFO))
         start = time.time()
+        res = None
         for question in case["turns"]:
+            if question == "<후보1>":
+                question = res.candidates[0].item_name if res and res.candidates else question
             res, verdict, calls, statuses = run_turn(login_id, question)
         delete_session_profile(login_id)
 

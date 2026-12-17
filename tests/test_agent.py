@@ -17,8 +17,10 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage  # noqa
 
 from agents.agent import is_repeating, read_tool_results, used_once_tools  # noqa: E402
 from agents.prompts import MedAnswer  # noqa: E402
+from schemas.auth_schema import Profile  # noqa: E402
 from schemas.chat_schema import ChatRequest  # noqa: E402
 from services import chat_service  # noqa: E402
+from services.profile_service import delete_session_profile, put_profile  # noqa: E402
 from services.verify import FIXED_ANSWER, verify  # noqa: E402
 
 _CANDIDATES = [
@@ -228,6 +230,103 @@ def test_chat_judged_but_explained():
     res = _chat(tools, med)
     assert res.answer == FIXED_ANSWER
     assert res.judgement.level == "unknown"
+
+
+def test_age_line():
+    # 나이는 코드가 출생연도로 바꿔서 LLM 에 넘김
+    year = chat_service.date.today().year
+    assert chat_service._age_line("아버지가 80세신데") == f"[나이: 80세 = {year - 80}년생]\n"
+    assert chat_service._age_line("생후 8개월 아기") == f"[나이: 8개월 = {year}년생]\n"
+    assert chat_service._age_line("2정씩 하루 4번") == ""
+
+
+def test_chat_symptom_answer_always_fixed():
+    # LLM 이 설명으로 답해도 증상 찾기 결과와 다른 말을 할 수 있어 고정 문구로 바꿈
+    med = MedAnswer(verdict="설명", explanation="두통에 맞는 약을 찾지 못했어요.")
+    found = {"status": "candidates", "candidates": [
+        {"item_seq": "1", "item_name": "가약", "level": "caution", "title": "복용 전 약사와 상담하세요"},
+        {"item_seq": "2", "item_name": "나약", "level": "unknown", "title": "확인 안 됨"},
+    ], "notices": ["내 정보 기준으로 확정 판정이 나온 약 1개는 뺐어요."]}
+    res = _chat([_call("search_by_symptom", {"symptom": "두통"}), _tool("search_by_symptom", found)], med)
+    assert res.answer.startswith(chat_service.SYMPTOM_ANSWER)
+    assert "가약: 복용 전 약사와 상담하세요" in res.answer
+    assert "1개는 뺐어요" in res.answer
+    assert "찾지 못했어요" not in res.answer
+
+
+class _RecordAgent(_FakeAgent):
+    # 받은 메시지를 기록함
+    def invoke(self, inputs, config):
+        self.sent = inputs["messages"][0]["content"]
+        return super().invoke(inputs, config)
+
+
+def _pick_flow(second_tools):
+    # 1턴: 증상 찾기로 후보를 보여 줌 → 2턴: 후보 이름을 그대로 보냄
+    login_id = "pick-test"
+    found = {"status": "candidates", "candidates": _CANDIDATES}
+    first = MedAnswer(verdict="설명", explanation="후보예요.")
+    original = chat_service.agent
+    try:
+        chat_service.agent = _FakeAgent([_call("search_by_symptom", {"symptom": "발열"}), _tool("search_by_symptom", found)], first)
+        chat_service.chat(ChatRequest(message="열나는데 무슨 약 먹어?"), login_id)
+        second = _RecordAgent(second_tools, MedAnswer(verdict="설명", explanation="앞 턴과 같은 답"))
+        chat_service.agent = second
+        res = chat_service.chat(ChatRequest(message=_CANDIDATES[0]["item_name"]), login_id)
+        return res, second.sent
+    finally:
+        chat_service.agent = original
+        chat_service._last_turn.pop(login_id, None)
+
+
+def test_pick_message_rewritten():
+    res, sent = _pick_flow([_call("find_drug", {"name": _CANDIDATES[0]["item_name"]})])
+    assert "고른 약: " + _CANDIDATES[0]["item_name"] in sent
+    assert res.answer != chat_service.PICK_AGAIN_ANSWER
+
+
+def test_pick_without_find_drug():
+    # 후보를 골랐는데 LLM 이 find_drug 없이 앞 답을 되풀이하면 다시 고르게 함
+    res, _ = _pick_flow([])
+    assert res.answer == chat_service.PICK_AGAIN_ANSWER
+    assert len(res.candidates) == 2
+
+
+def _sent(questions):
+    # 임신 중 · 고혈압인 사용자가 질문을 차례로 보냈을 때 LLM 에 간 마지막 메시지
+    login_id = "profile-test"
+    put_profile(login_id, Profile(pregnant=True, conditions=["고혈압"]))
+    found = {"status": "candidates", "candidates": _CANDIDATES}
+    original = chat_service.agent
+    try:
+        for q in questions:
+            agent = _RecordAgent([_call("search_by_symptom", {"symptom": "두통"}), _tool("search_by_symptom", found)],
+                                 MedAnswer(verdict="설명", explanation="후보예요."))
+            chat_service.agent = agent
+            chat_service.chat(ChatRequest(message=q), login_id)
+        return agent.sent
+    finally:
+        chat_service.agent = original
+        chat_service._last_turn.pop(login_id, None)
+        delete_session_profile(login_id)
+
+
+def test_other_person_hides_profile():
+    # 다른 사람 약이면 내 정보(임신 · 고혈압)를 LLM 에 보내지 않음
+    sent = _sent(["아버지가 80세신데 머리 아플 때 드실 약 있어?"])
+    assert sent.startswith(chat_service.OTHER_PROFILE_LINE)
+    assert "고혈압" not in sent
+
+
+def test_self_keeps_profile():
+    sent = _sent(["엄마가 사 온 두통약 내가 먹어도 돼?"])
+    assert "임신 중 · 고혈압" in sent
+
+
+def test_pick_keeps_other_person():
+    # 버튼 턴에는 "아버지"가 없어도 앞 턴을 따라 내 정보를 보내지 않음
+    sent = _sent(["아버지가 80세신데 머리 아플 때 드실 약 있어?", _CANDIDATES[0]["item_name"]])
+    assert sent.startswith(chat_service.OTHER_PROFILE_LINE)
 
 
 if __name__ == "__main__":

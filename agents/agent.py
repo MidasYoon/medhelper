@@ -121,3 +121,15 @@ def read_tool_results(messages: list) -> tuple[Judgement | None, list[Candidate]
         judgement.findings += dose_findings
         judgement.level = _level(judgement.findings)
     return judgement, [], None
+
+
+def symptom_notes(messages: list) -> list[str]:
+    # 이번 턴 증상 찾기 결과의 주의 약(title 그대로)과 안내 문구
+    for msg in reversed(messages):
+        if isinstance(msg, HumanMessage):
+            break
+        if isinstance(msg, ToolMessage) and msg.name == "search_by_symptom":
+            found = json.loads(msg.text)
+            cautions = [f"{c['item_name']}: {c['title']}" for c in found["candidates"] if c.get("level") == "caution"]
+            return cautions + found.get("notices", [])
+    return []
