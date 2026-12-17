@@ -184,9 +184,9 @@ DUR은 식약처가 지정한 금기만 담고 있어서, DUR에 없다고 안�
 |---|---|---|
 | LLM | Amazon Nova 2 Lite (`global.amazon.nova-2-lite-v1:0`, temperature 0.0) | 서울에서 글로벌 교차 리전 추론 |
 | 임베딩 | Amazon Titan Text Embeddings V2 (`amazon.titan-embed-text-v2:0`, 1024차원) | 서울 |
-| Reranker | Amazon Rerank 1.0 (`amazon.rerank-v1:0`, 후보 20개 → 상위 5개) | 도쿄 |
+| Reranker | Cohere Rerank 3.5 (`cohere.rerank-v3-5:0`, 후보 최대 100개 → 상위 k개, D-30) | 도쿄 |
 | 에이전트 | LangChain `create_agent` (Tool, `response_format`, `SummarizationMiddleware`, `InMemorySaver`) | EC2 |
-| 벡터 검색 | **FAISS** + BM25(MeCab) `EnsembleRetriever`, `ContextualCompressionRetriever` + `BedrockRerank`, `with_fallbacks` | EC2 |
+| 벡터 검색 | **FAISS** + BM25(MeCab) `EnsembleRetriever`(0.3 : 0.7), `BedrockRerank.rerank()` 직접 호출, `with_fallbacks` (D-30) | EC2 |
 | 이름 매칭 | **rapidfuzz** | EC2 |
 | DB | MySQL 8.0 (SQLAlchemy, `charset=utf8mb4`) | EC2 |
 | 백엔드·화면 | FastAPI + **React(Vite)** | EC2 |
