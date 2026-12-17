@@ -161,11 +161,16 @@ def _rerank(inputs: dict) -> list[dict]:
 
 def _fallback(inputs: dict) -> list[dict]:
     # Rerank 실패 · 지연 → 합치기 결과 상위 k개, 점수는 순위 기준 1 / (60 + 순위)
-    logger.warning("Rerank 실패 또는 %.1f초 초과 → 합치기 결과 상위 %d개 사용", _rerank_timeout(), inputs["k"])
+    error = inputs.get("error")
+    if isinstance(error, (FutureTimeout, TimeoutError)):
+        reason = f"시간 초과 {_rerank_timeout():.1f}초"
+    else:
+        reason = f"{type(error).__name__}: {str(error)[:200]}"
+    logger.warning("Rerank 실패 (%s) → 합치기 결과 상위 %d개 사용", reason, inputs["k"])
     return [_to_result(d, 1 / (RRF_C + rank)) for rank, d in enumerate(inputs["docs"][: inputs["k"]], start=1)]
 
 
-_rerank_chain = RunnableLambda(_rerank).with_fallbacks([RunnableLambda(_fallback)])
+_rerank_chain = RunnableLambda(_rerank).with_fallbacks([RunnableLambda(_fallback)], exception_key="error")
 
 
 def warmup() -> None:
