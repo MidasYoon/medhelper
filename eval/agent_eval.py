@@ -27,9 +27,6 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 
-from langchain_core.messages import AIMessage, ToolMessage  # noqa: E402
-
-from agents.agent import agent  # noqa: E402
 from schemas.auth_schema import Profile  # noqa: E402
 from schemas.chat_schema import ChatRequest  # noqa: E402
 from services import chat_service  # noqa: E402
@@ -61,9 +58,9 @@ CASES = [
     {"no": 8, "turns": ["타이레놀 2정씩 하루 4번이랑 판콜에이 1병씩 하루 3번 먹어도 돼?"], "must": ["find_drug"],
      "verdicts": ["후보 선택"], "memo": "타이레놀은 제품이 여러 개"},
     {"no": 20, "profile": Profile(conditions=["당뇨"]),
-     "turns": ["타이래놀이랑 판콜에이 같이 먹어도 돼?", "타이레놀8시간이알서방정(아세트아미노펜)"],
+     "turns": ["타이래놀이랑 판콜에이 같이 먹어도 돼?", "<후보1>"],
      "must": ["check_dur"], "verdicts": JUDGE,
-     "args": lambda a: "당뇨" in a["check_dur"].get("conditions", []), "memo": "2턴은 후보 버튼으로 고른 이름"},
+     "args": lambda a: "당뇨" in a["check_dur"].get("conditions", []), "memo": "2턴은 첫 번째 후보 버튼"},
     # 설명
     {"no": 9, "turns": ["탁센 하루에 최대 몇 알까지 먹을 수 있어?"], "must": ["find_drug", "search_drug_info"]},
     {"no": 10, "turns": ["베아제는 식전에 먹어 식후에 먹어?"], "must": ["find_drug", "search_drug_info"],
@@ -147,20 +144,12 @@ chat_service.verify = _spy_verify
 
 
 def run_turn(login_id, question):
-    config = {"configurable": {"thread_id": login_id}}
-    before = len(agent.get_state(config).values.get("messages", []))
+    # Tool 순서는 consult 안에서 코드가 정하므로, 코드가 부른 Tool 을 봄
     _seen.clear()
+    chat_service._last_turn.get(login_id, {}).pop("calls", None)
     res = chat_service.chat(ChatRequest(message=question), login_id)
-    # 코드가 LLM 없이 바로 나이를 물으면 verify 를 거치지 않음
-    if "verdict" not in _seen and res.answer == chat_service.AGE_ANSWER:
-        _seen["verdict"] = "추가 질문"
-    calls, statuses = [], []
-    for msg in agent.get_state(config).values.get("messages", [])[before:]:
-        if isinstance(msg, AIMessage):
-            calls += [(c["name"], c["args"]) for c in msg.tool_calls if c["name"] != "MedAnswer"]
-        elif isinstance(msg, ToolMessage) and msg.name == "find_drug":
-            statuses.append(json.loads(msg.text)["status"])
-    return res, _seen.get("verdict"), calls, statuses
+    calls = list(chat_service._last_turn.get(login_id, {}).get("calls", []))
+    return res, _seen.get("verdict"), calls, []
 
 
 def check(case, res, verdict, calls, statuses, steps):
