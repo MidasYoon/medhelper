@@ -3,6 +3,7 @@ import re
 from datetime import date
 
 from agents.agent import agent, confirmed_items, read_tool_results, symptom_notes, turn_calls
+from agents.prompts import MedAnswer
 from schemas.chat_schema import ChatRequest, ChatResponse, Judgement
 from services.profile_service import get_profile
 from services.verify import CARD_ANSWER, FIXED_ANSWER, VERDICT_LEVEL, verify
@@ -22,7 +23,12 @@ AGE_ANSWER = "드실 분이 몇 살인가요?"
 PICK_AGAIN_ANSWER = "고른 약을 확인하지 못했어요. 아래에서 다시 한 번 골라 주세요."
 
 # 후보 버튼을 누르면 LLM 에 이렇게 바꿔서 보냄
-PICKED_MESSAGE = "고른 약: {name}\n이 약으로 find_drug를 부르고, 이전 대화의 원래 질문을 이어서 처리해 주세요."
+PICKED_MESSAGE = "고른 약: {name} (item_seq: {item_seq})\n원래 질문: {question}\n이 약은 확정됐어요. {next}"
+# 원래 질문이 판정이면 check_dur, 설명이면 search_drug_info 를 부르라고 알려 줌
+PICKED_JUDGE = "check_dur에 앞에서 확정한 약과 이 item_seq를 모두 넣어 불러서 원래 질문에 답해 주세요."
+PICKED_EXPLAIN = "search_drug_info에 원래 질문과 이 item_seq를 넣어 불러서 원래 질문에 답해 주세요."
+# 약 이름을 다시 물은 뒤 이름만 보내오면 이렇게 바꿔서 보냄
+RENAMED_MESSAGE = "다시 알려 준 약 이름: {name}\n원래 질문: {question}\n이 이름으로 find_drug를 불러 확인한 뒤, 앞에서 확정한 약과 함께 원래 질문에 답해 주세요."
 
 # 다른 사람이 먹을 약인지, 질문에 나이가 있는지 (나이를 모르면 판정 전에 되물음)
 OTHER_PERSON = re.compile(
@@ -92,18 +98,31 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
     # 후보 버튼으로 고른 약이면 원래 질문을 이어서 하라고 분명하게 바꿔 보냄
     prev = _last_turn.get(login_id, {})
     last = prev.get("candidates", [])
-    picked = question in [c.item_name for c in last]
-    text = PICKED_MESSAGE.format(name=question) if picked else question
+    picked_items = [c.item_seq for c in last if c.item_name == question][:1]
+    picked = bool(picked_items)
+    # 약 이름을 다시 물은 다음 턴에 이름만 보내오면 원래 질문을 이어 감
+    renamed = bool(prev.get("asked_name")) and not picked and len(question) <= 40 and "?" not in question
+    # 후보를 보여 준 턴의 질문 (버튼을 여러 번 눌러도 처음 질문을 이어 감)
+    original = prev.get("question", "") if picked or renamed else question
     # 다른 사람 약이면 내 정보를 보내지 않음 (버튼 · 나이 답처럼 이어지는 턴은 앞 턴을 따름)
     other = bool(OTHER_PERSON.search(question)) and not SELF.search(question)
     births = _birth_years(question)
     other_birth = births[0][1] if births else None
-    follow = picked or prev.get("asked_age")
+    follow = picked or renamed or prev.get("asked_age")
     if follow and prev.get("other"):
         other = True
         other_birth = other_birth or prev.get("birth_year")
     # 판정 질문인지 (버튼으로 고른 턴은 원래 질문을 따름)
     wants_judge = bool(JUDGE_QUESTION.search(question)) or bool(follow and prev.get("judge"))
+    if picked:
+        text = PICKED_MESSAGE.format(
+            name=question, item_seq=picked_items[0], question=original,
+            next=PICKED_JUDGE if wants_judge else PICKED_EXPLAIN,
+        )
+    elif renamed:
+        text = RENAMED_MESSAGE.format(name=question, question=original)
+    else:
+        text = question
     profile_line = OTHER_PROFILE_LINE if other else _profile_line(login_id)
     message = f"{profile_line}\n{_age_line(question)}{text}"
     # 사용자별 대화 기록을 이어서 씀, Tool 반복 호출은 50단계까지
@@ -113,12 +132,21 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
     try:
         result = agent.invoke({"messages": [{"role": "user", "content": message}]}, config)
         judgement, candidates, forced = read_tool_results(result["messages"])
-        med = result["structured_response"]
+        med = result.get("structured_response")
+        # LLM 이 최종 답 없이 끝났으면 Tool 결과로 답을 만들고, 그것도 없으면 오류 안내
+        if med is None and judgement is not None:
+            med = MedAnswer(verdict=LEVEL_VERDICT[judgement.level], explanation=CARD_ANSWER)
+        elif med is None and forced == "후보 선택":
+            med = MedAnswer(verdict="후보 선택", explanation=PICK_ANSWER if candidates else NAME_AGAIN_ANSWER)
+        elif med is None and forced == "설명":
+            med = MedAnswer(verdict="설명", explanation=SYMPTOM_ANSWER)
+        elif med is None:
+            raise RuntimeError("최종 답(structured_response) 없음")
         verdict, answer = med.verdict, med.explanation
         called = {name for name, _ in turn_calls(result["messages"])}
         judged = called & {"check_dur", "search_by_symptom"}
-        # 후보를 골랐는데 그 약을 확인하지 않았으면 같은 후보로 다시 고르게 함
-        if picked and "find_drug" not in called:
+        # 후보를 골랐는데 Tool 을 하나도 안 부르고 답했으면 같은 후보로 다시 고르게 함
+        if picked and not called - {"MedAnswer"}:
             verdict, answer, judgement, candidates = "후보 선택", PICK_AGAIN_ANSWER, None, last
         # 다른 사람 약인데 나이 없이 판정 · 약 찾기를 했으면 버리고 나이부터 물음
         elif judged and OTHER_PERSON.search(question) and not AGE.search(question):
@@ -134,12 +162,15 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
             else:
                 answer = " ".join(notes) or SYMPTOM_NONE_ANSWER
             verdict = "설명"
-        # check_dur 를 불러 놓고 설명으로 답하면 판정 단계로 바꾸고 판정 카드를 보여 줌
+        # 설명 질문인데 check_dur 까지 불렀으면 판정 카드는 빼고 설명으로 답함
+        elif judgement is not None and not wants_judge and called & {"search_drug_info", "get_permit_text"}:
+            verdict, judgement = "설명", None
+        # 판정 질문에 check_dur 를 불러 놓고 설명으로 답하면 판정 단계로 바꾸고 판정 카드를 보여 줌
         elif judgement is not None and verdict == "설명":
             verdict, answer = LEVEL_VERDICT[judgement.level], FIXED_ANSWER
         # 판정 질문인데 check_dur 를 안 불렀으면 확정된 약으로 직접 판정 (버튼 턴은 앞 턴의 약도 같이)
-        elif judgement is None and "check_dur" not in called and (wants_judge or verdict in VERDICT_LEVEL):
-            items = list(dict.fromkeys((prev.get("items", []) if picked else []) + confirmed_items(result["messages"])))
+        elif forced is None and judgement is None and "check_dur" not in called and (wants_judge or verdict in VERDICT_LEVEL):
+            items = list(dict.fromkeys((prev.get("items", []) if picked or renamed else []) + picked_items + confirmed_items(result["messages"])))
             if items and other and other_birth is None:
                 verdict, answer, candidates = "추가 질문", AGE_ANSWER, []
             elif items:
@@ -155,10 +186,12 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
 
     _last_turn[login_id] = {
         "candidates": candidates,
-        "items": list(dict.fromkeys((prev.get("items", []) if follow else []) + confirmed_items(result["messages"]))),
+        "items": list(dict.fromkeys((prev.get("items", []) if follow else []) + picked_items + confirmed_items(result["messages"]))),
         "other": other,
         "birth_year": other_birth,
         "asked_age": answer == AGE_ANSWER,
+        "asked_name": forced == "후보 선택" and not candidates,
         "judge": wants_judge or forced == "설명",
+        "question": original,
     }
     return ChatResponse(answer=answer, judgement=judgement, candidates=candidates, sources=med.sources)

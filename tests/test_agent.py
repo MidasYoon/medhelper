@@ -282,6 +282,7 @@ def _pick_flow(second_tools):
 def test_pick_message_rewritten():
     res, sent = _pick_flow([_call("find_drug", {"name": _CANDIDATES[0]["item_name"]})])
     assert "고른 약: " + _CANDIDATES[0]["item_name"] in sent
+    assert "원래 질문: 열나는데 무슨 약 먹어?" in sent
     assert res.answer != chat_service.PICK_AGAIN_ANSWER
 
 
@@ -366,6 +367,51 @@ def test_no_judge_for_explanation():
     res, args = _judge_flow("게보린은 무슨 약이야?")
     assert args is None
     assert res.judgement is None
+
+
+def test_explanation_drops_card():
+    # 설명 질문인데 LLM 이 check_dur 까지 불렀으면 판정 카드는 빼고 설명으로 답함
+    med = MedAnswer(verdict="정보 없음", explanation="1회 1~2정씩 4~6시간 간격으로 먹어요.")
+    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "unknown", "title": "확인 안 됨"}),
+             _call("search_drug_info", {"query": "복용 간격"}), _tool("search_drug_info", "4~6시간 간격")]
+    res = _chat(tools, med, "타이레놀정 몇 시간 간격으로 먹어?")
+    assert res.judgement is None
+    assert res.answer.startswith("1회 1~2정씩")
+
+
+def test_no_judge_when_name_failed():
+    # 약 하나가 fail 이면 확정된 다른 약만으로 직접 판정하지 않음
+    med = MedAnswer(verdict="후보 선택", explanation="약 이름을 다시 알려 주세요.")
+    tools = [_tool("find_drug", {"status": "fail", "candidates": []}),
+             _tool("find_drug", {"status": "exact", "item_seq": "196800036", "candidates": []})]
+    res = _chat(tools, med, "타이래놀이랑 판콜에이 같이 먹어도 돼?")
+    assert res.judgement is None
+    assert res.answer == "약 이름을 다시 알려 주세요."
+
+
+def test_no_final_answer_uses_judgement():
+    # LLM 이 최종 답 없이 끝나도 판정 결과가 있으면 카드로 답함
+    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "caution", "title": "주의"})]
+    res = _chat(tools, None, "타이레놀정 먹어도 될까요?")
+    assert res.judgement.level == "caution"
+    assert res.answer == CARD_ANSWER
+
+
+def test_renamed_keeps_question():
+    # 약 이름을 다시 물은 뒤 이름만 보내오면 원래 질문과 함께 보냄
+    login_id = "guest"
+    original = chat_service.agent
+    try:
+        chat_service.agent = _FakeAgent([_tool("find_drug", {"status": "fail", "candidates": []})],
+                                        MedAnswer(verdict="후보 선택", explanation="이름을 다시 알려 주세요."))
+        chat_service.chat(ChatRequest(message="타이래놀이랑 판콜에이 같이 먹어도 돼?"), login_id)
+        second = _RecordAgent([_call("find_drug", {"name": "타이레놀정"})], MedAnswer(verdict="설명", explanation="답"))
+        chat_service.agent = second
+        chat_service.chat(ChatRequest(message="타이레놀정500밀리그람(아세트아미노펜)"), login_id)
+        assert "원래 질문: 타이래놀이랑 판콜에이 같이 먹어도 돼?" in second.sent
+    finally:
+        chat_service.agent = original
+        chat_service._last_turn.pop(login_id, None)
 
 
 def test_judge_other_person_without_age():
