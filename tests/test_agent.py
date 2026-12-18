@@ -389,6 +389,31 @@ def test_no_judge_when_name_failed():
     assert res.answer == "약 이름을 다시 알려 주세요."
 
 
+def test_no_final_answer_uses_judgement():
+    # LLM 이 최종 답 없이 끝나도 판정 결과가 있으면 카드로 답함
+    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "caution", "title": "주의"})]
+    res = _chat(tools, None, "타이레놀정 먹어도 될까요?")
+    assert res.judgement.level == "caution"
+    assert res.answer == CARD_ANSWER
+
+
+def test_renamed_keeps_question():
+    # 약 이름을 다시 물은 뒤 이름만 보내오면 원래 질문과 함께 보냄
+    login_id = "guest"
+    original = chat_service.agent
+    try:
+        chat_service.agent = _FakeAgent([_tool("find_drug", {"status": "fail", "candidates": []})],
+                                        MedAnswer(verdict="후보 선택", explanation="이름을 다시 알려 주세요."))
+        chat_service.chat(ChatRequest(message="타이래놀이랑 판콜에이 같이 먹어도 돼?"), login_id)
+        second = _RecordAgent([_call("find_drug", {"name": "타이레놀정"})], MedAnswer(verdict="설명", explanation="답"))
+        chat_service.agent = second
+        chat_service.chat(ChatRequest(message="타이레놀정500밀리그람(아세트아미노펜)"), login_id)
+        assert "원래 질문: 타이래놀이랑 판콜에이 같이 먹어도 돼?" in second.sent
+    finally:
+        chat_service.agent = original
+        chat_service._last_turn.pop(login_id, None)
+
+
 def test_judge_other_person_without_age():
     # 다른 사람 약인데 나이를 모르면 직접 판정하지 않고 나이부터 물음
     res, args = _judge_flow("엄마가 게보린 드셔도 돼?")
