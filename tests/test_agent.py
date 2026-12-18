@@ -523,6 +523,44 @@ def test_unpicked_candidate_judged_with_confirmed():
     assert res.judgement.level == "caution"
 
 
+def test_symptom_first_ignores_find_drug():
+    # 증상 찾기 뒤에 LLM 이 마음대로 약을 골라 find_drug 를 불러도 증상 후보를 보여 줌
+    symptom = [{"item_seq": "1", "item_name": "일펜정"}, {"item_seq": "2", "item_name": "디렉스정"}]
+    messages = [
+        HumanMessage("열나는데 무슨 약 먹어?"),
+        _tool("search_by_symptom", {"status": "candidates", "candidates": symptom}),
+        _tool("find_drug", {"status": "candidates", "candidates": _CANDIDATES}),
+    ]
+    judgement, candidates, forced = read_tool_results(messages)
+    assert forced == "설명"
+    assert [c.item_name for c in candidates] == ["일펜정", "디렉스정"]
+
+
+def test_old_button_keeps_its_turn():
+    # 버튼 하나로 판정한 뒤 위쪽 답의 다른 버튼을 눌러도 그 버튼의 원래 질문을 이어 감
+    login_id = "old-button-test"
+    found = {"status": "candidates", "candidates": _CANDIDATES}
+    original = chat_service.agent
+    fake = _FakeCheckDur()
+    original_tool = chat_service.check_dur
+    chat_service.check_dur = fake
+    try:
+        chat_service.agent = _FakeAgent([_call("search_by_symptom", {"symptom": "발열"}), _tool("search_by_symptom", found)],
+                                        MedAnswer(verdict="설명", explanation="후보예요."))
+        chat_service.chat(ChatRequest(message="열나는데 무슨 약 먹어?"), login_id)
+        chat_service.agent = _FakeAgent([], MedAnswer(verdict="설명", explanation="앞 답"))
+        chat_service.chat(ChatRequest(message=_CANDIDATES[0]["item_name"]), login_id)
+        third = _RecordAgent([], MedAnswer(verdict="설명", explanation="앞 답"))
+        chat_service.agent = third
+        res = chat_service.chat(ChatRequest(message=_CANDIDATES[1]["item_name"]), login_id)
+    finally:
+        chat_service.agent, chat_service.check_dur = original, original_tool
+        chat_service._last_turn.pop(login_id, None)
+    assert "원래 질문: 열나는데 무슨 약 먹어?" in third.sent
+    assert fake.args["item_seqs"] == [_CANDIDATES[1]["item_seq"]]
+    assert res.judgement is not None
+
+
 if __name__ == "__main__":
     tests = [(name, f) for name, f in globals().items() if name.startswith("test_") and callable(f)]
     failed = 0

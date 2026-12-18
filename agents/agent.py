@@ -92,6 +92,7 @@ def read_tool_results(messages: list) -> tuple[Judgement | None, list[Candidate]
     dose_findings = None
     pick_candidates = None
     symptom_candidates = None
+    earliest = None  # 이번 턴에 먼저 나온 쪽 (find_drug 후보 / search_by_symptom)
     for msg in reversed(messages):
         if isinstance(msg, HumanMessage):
             break  # 이번 턴 이전 메시지는 보지 않음
@@ -106,10 +107,15 @@ def read_tool_results(messages: list) -> tuple[Judgement | None, list[Candidate]
             if found["status"] != "exact":
                 # 거꾸로 읽으므로 마지막에 남는 게 이번 턴의 첫 번째 후보 (fail 이면 빈 목록)
                 pick_candidates = [Candidate(**c) for c in found["candidates"]]
+                earliest = "find_drug"
         elif msg.name == "search_by_symptom":
             found = json.loads(msg.text)
             symptom_candidates = [Candidate(**c) for c in found["candidates"]]
+            earliest = "search_by_symptom"
 
+    # 증상 찾기가 먼저면 그 뒤에 LLM 이 마음대로 고른 약(find_drug)은 무시함
+    if symptom_candidates is not None and earliest == "search_by_symptom":
+        return None, symptom_candidates, "설명"
     # 확정 안 된 약이 있으면 LLM 이 후보를 골라 판정했어도 버리고 먼저 물어봄
     if pick_candidates is not None:
         return None, pick_candidates, "후보 선택"
