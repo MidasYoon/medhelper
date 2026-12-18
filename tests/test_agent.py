@@ -38,6 +38,11 @@ def _call(name, args):
     return AIMessage("", tool_calls=[{"name": name, "args": args, "id": name}])
 
 
+def _exact(item_seq):
+    # find_drug 로 확정한 약 (check_dur 는 확정한 약으로만 부를 수 있음)
+    return _tool("find_drug", {"status": "exact", "item_seq": item_seq, "candidates": []})
+
+
 def test_candidates_block_judgement():
     # 후보가 나왔는데 LLM 이 하나를 골라 check_dur 를 불러도 판정 카드는 버림
     messages = [
@@ -201,7 +206,7 @@ def test_chat_symptom_answer():
 def test_chat_asks_age_for_other_person():
     # 엄마 약인데 나이 없이 판정했으면 판정 카드를 버리고 나이부터 물음
     med = MedAnswer(verdict="확정", explanation="함께 드시지 마세요.")
-    tools = [_call("check_dur", {"item_seqs": ["196800036"]}), _tool("check_dur", _JUDGEMENT)]
+    tools = [_exact("196800036"), _call("check_dur", {"item_seqs": ["196800036"]}), _tool("check_dur", _JUDGEMENT)]
     res = _chat(tools, med, "엄마가 판콜에이 드셔도 돼?")
     assert res.answer == chat_service.AGE_ANSWER
     assert res.judgement is None
@@ -210,7 +215,8 @@ def test_chat_asks_age_for_other_person():
 def test_chat_age_given():
     # 나이가 있으면 그대로 판정
     med = MedAnswer(verdict="확정", explanation="함께 드시지 마세요.")
-    tools = [_call("check_dur", {"item_seqs": ["196800036"]}), _tool("check_dur", _JUDGEMENT)]
+    judged = {**_JUDGEMENT, "profile_applied": {"birth_year": 1960}}
+    tools = [_exact("196800036"), _call("check_dur", {"item_seqs": ["196800036"]}), _tool("check_dur", judged)]
     res = _chat(tools, med, "엄마가 1960년생인데 판콜에이 드셔도 돼?")
     assert res.judgement is not None
 
@@ -226,7 +232,7 @@ def test_chat_other_person_explanation():
 def test_chat_judged_but_explained():
     # check_dur 를 불러 놓고 설명으로 답하면 판정 단계로 바꾸고 카드를 보여 줌
     med = MedAnswer(verdict="설명", explanation="임신 중에도 먹을 수 있어요.")
-    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "unknown", "title": "확인 안 됨"})]
+    tools = [_exact("202106092"), _call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "unknown", "title": "확인 안 됨"})]
     res = _chat(tools, med)
     assert res.answer == CARD_ANSWER
     assert res.judgement.level == "unknown"
@@ -287,10 +293,16 @@ def test_pick_message_rewritten():
 
 
 def test_pick_without_find_drug():
-    # 후보를 골랐는데 LLM 이 find_drug 없이 앞 답을 되풀이하면 다시 고르게 함
-    res, _ = _pick_flow([])
-    assert res.answer == chat_service.PICK_AGAIN_ANSWER
-    assert len(res.candidates) == 2
+    # 판정할 후보를 골랐는데 LLM 이 Tool 없이 앞 답을 되풀이하면 고른 약으로 코드가 직접 판정
+    fake = _FakeCheckDur()
+    original_tool = chat_service.check_dur
+    chat_service.check_dur = fake
+    try:
+        res, _ = _pick_flow([])
+    finally:
+        chat_service.check_dur = original_tool
+    assert fake.args["item_seqs"] == [_CANDIDATES[0]["item_seq"]]
+    assert res.judgement is not None
 
 
 def _sent(questions):
@@ -372,7 +384,7 @@ def test_no_judge_for_explanation():
 def test_explanation_drops_card():
     # 설명 질문인데 LLM 이 check_dur 까지 불렀으면 판정 카드는 빼고 설명으로 답함
     med = MedAnswer(verdict="정보 없음", explanation="1회 1~2정씩 4~6시간 간격으로 먹어요.")
-    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "unknown", "title": "확인 안 됨"}),
+    tools = [_exact("202106092"), _call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "unknown", "title": "확인 안 됨"}),
              _call("search_drug_info", {"query": "복용 간격"}), _tool("search_drug_info", "4~6시간 간격")]
     res = _chat(tools, med, "타이레놀정 몇 시간 간격으로 먹어?")
     assert res.judgement is None
@@ -391,7 +403,7 @@ def test_no_judge_when_name_failed():
 
 def test_no_final_answer_uses_judgement():
     # LLM 이 최종 답 없이 끝나도 판정 결과가 있으면 카드로 답함
-    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "caution", "title": "주의"})]
+    tools = [_exact("202106092"), _call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", {"level": "caution", "title": "주의"})]
     res = _chat(tools, None, "타이레놀정 먹어도 될까요?")
     assert res.judgement.level == "caution"
     assert res.answer == CARD_ANSWER
@@ -419,6 +431,96 @@ def test_judge_other_person_without_age():
     res, args = _judge_flow("엄마가 게보린 드셔도 돼?")
     assert args is None
     assert res.answer == chat_service.AGE_ANSWER
+
+
+def test_other_person_not_self_word():
+    # "열이 나는데"의 "나는"을 본인으로 보지 않고, LLM 을 부르기 전에 나이부터 물음
+    res = _chat([], MedAnswer(verdict="설명", explanation="부르면 안 됨"), "엄마가 열이 나는데 무슨 약 드시면 돼?")
+    chat_service._last_turn.pop("guest", None)
+    assert res.answer == chat_service.AGE_ANSWER
+
+
+def test_candidates_ask_age_for_other_person():
+    # 다른 사람 약인데 LLM 이 나이를 묻지 않고 find_drug 후보를 보여 주면 버튼 대신 나이부터 물음
+    tools = [_call("find_drug", {"name": "타이레놀"}), _tool("find_drug", {"status": "candidates", "candidates": _CANDIDATES})]
+    res = _chat(tools, MedAnswer(verdict="후보 선택", explanation="어떤 약인가요?"), "엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?")
+    chat_service._last_turn.pop("guest", None)
+    assert res.answer == chat_service.AGE_ANSWER
+    assert res.candidates == []
+
+
+def test_age_answer_keeps_question_and_age():
+    # 나이를 답하면 원래 질문을 이어 보내고, 다음 버튼 턴에도 그 나이를 붙임
+    login_id = "age-answer-test"
+    year = chat_service.date.today().year
+    original = chat_service.agent
+    try:
+        chat_service.agent = _FakeAgent([], MedAnswer(verdict="추가 질문", explanation=chat_service.AGE_ANSWER))
+        chat_service.chat(ChatRequest(message="엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?"), login_id)
+        second = _RecordAgent([_tool("find_drug", {"status": "candidates", "candidates": _CANDIDATES})],
+                              MedAnswer(verdict="후보 선택", explanation="어떤 약인가요?"))
+        chat_service.agent = second
+        chat_service.chat(ChatRequest(message="60세"), login_id)
+        third = _RecordAgent([], MedAnswer(verdict="후보 선택", explanation="어떤 약인가요?"))
+        chat_service.agent = third
+        fake = _FakeCheckDur()
+        original_tool = chat_service.check_dur
+        chat_service.check_dur = fake
+        try:
+            chat_service.chat(ChatRequest(message=_CANDIDATES[0]["item_name"]), login_id)
+        finally:
+            chat_service.check_dur = original_tool
+    finally:
+        chat_service.agent = original
+        chat_service._last_turn.pop(login_id, None)
+    assert "원래 질문: 엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?" in second.sent
+    assert second.sent.startswith(chat_service.OTHER_PROFILE_LINE)
+    assert f"[나이: {year - 60}년생]" in third.sent
+    assert fake.args["birth_year"] == year - 60 and fake.args["pregnant"] is False
+
+
+def test_rejudge_when_target_wrong():
+    # LLM 이 check_dur 에 내 정보를 빠뜨리면 코드가 아는 정보로 다시 판정
+    login_id = "rejudge-test"
+    put_profile(login_id, Profile(pregnant=True, conditions=["고혈압"]))
+    fake = _FakeCheckDur()
+    original, original_tool = chat_service.agent, chat_service.check_dur
+    wrong = {**_JUDGEMENT, "drugs": [{"item_seq": "197900277", "item_name": "게보린정"}]}
+    chat_service.agent = _FakeAgent([_exact("197900277"), _call("check_dur", {"item_seqs": ["197900277"]}), _tool("check_dur", wrong)],
+                                    MedAnswer(verdict="확정", explanation="드시지 마세요."))
+    chat_service.check_dur = fake
+    try:
+        res = chat_service.chat(ChatRequest(message="게보린 먹어도 돼?"), login_id)
+    finally:
+        chat_service.agent, chat_service.check_dur = original, original_tool
+        chat_service._last_turn.pop(login_id, None)
+        delete_session_profile(login_id)
+    assert fake.args == {"item_seqs": ["197900277"], "pregnant": True, "birth_year": None, "conditions": ["고혈압"]}
+    assert res.judgement.level == "caution"
+
+
+def test_unpicked_candidate_retried():
+    # 기록에 남은 후보를 LLM 이 마음대로 골라 check_dur 를 부르면 다시 부르고, 그래도 그러면 판정 카드 없이 오류 안내
+    tools = [_call("check_dur", {"item_seqs": ["202106092"]}), _tool("check_dur", _JUDGEMENT)]
+    res = _chat(tools, MedAnswer(verdict="확정", explanation="함께 드시지 마세요."), "판콜에이랑 타이레놀 같이 먹어도 돼?")
+    chat_service._last_turn.pop("guest", None)
+    assert res.answer == chat_service.ERROR_ANSWER
+    assert res.judgement is None
+
+
+def test_unpicked_candidate_judged_with_confirmed():
+    # 다시 불러도 고르지 않은 약을 넣으면 확정된 약으로만 코드가 판정
+    fake = _FakeCheckDur()
+    original_tool = chat_service.check_dur
+    chat_service.check_dur = fake
+    tools = [_exact("196800036"), _call("check_dur", {"item_seqs": ["196800036", "202106092"]}), _tool("check_dur", _JUDGEMENT)]
+    try:
+        res = _chat(tools, MedAnswer(verdict="확정", explanation="함께 드시지 마세요."), "판콜에이랑 타이레놀 같이 먹어도 돼?")
+    finally:
+        chat_service.check_dur = original_tool
+        chat_service._last_turn.pop("guest", None)
+    assert fake.args["item_seqs"] == ["196800036"]
+    assert res.judgement.level == "caution"
 
 
 if __name__ == "__main__":

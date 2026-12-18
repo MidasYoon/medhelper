@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from database.connection import SessionLocal
 from models.user_model import User
 from schemas.auth_schema import LoginRequest, LoginResponse, SignupRequest
+from services.chat_service import reset_chat
 from services.profile_service import delete_session_profile
 
 ALGORITHM = "HS256"
@@ -100,4 +101,5 @@ def get_login_id(
 def logout(login_id: str) -> dict:
     if login_id != GUEST_ID:  # guest 는 저장된 내 정보가 없음
         delete_session_profile(login_id)  # 로그아웃 시 세션의 건강 정보 삭제
+        reset_chat(login_id)  # 다시 로그인했을 때 앞 대화가 이어지지 않게
     return {"message": "로그아웃 되었습니다"}

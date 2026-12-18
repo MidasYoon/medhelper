@@ -1,4 +1,4 @@
-"""에이전트 Tool 호출 평가 (질문 30개)
+"""에이전트 Tool 호출 평가 (질문 36개)
 
 python eval/agent_eval.py            전체
 python eval/agent_eval.py 1 15 22    번호만
@@ -107,6 +107,27 @@ CASES = [
     {"no": 28, "profile": Profile(conditions=["고혈압"], birth_year=1958), "turns": ["아버지가 80세신데 머리 아플 때 드실 약 있어?", "<후보1>"],
      "must": ["check_dur"], "verdicts": JUDGE, "card": True,
      "args": lambda a: a["check_dur"].get("birth_year") in (YEAR - 80, YEAR - 81) and not a["check_dur"].get("conditions")},
+    # 다른 사람 약: 나이 되묻기 → 나이 답 → 후보 버튼 (steps 는 턴마다 기대 verdict, applied 는 판정 카드에 들어간 정보)
+    {"no": 31, "turns": ["엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?", "60세", "<후보1>"],
+     "steps": [["추가 질문"], ["후보 선택"], JUDGE], "card": True,
+     "applied": lambda p: p.birth_year == YEAR - 60 and not p.pregnant and not p.conditions},
+    {"no": 32, "profile": Profile(conditions=["고혈압", "위장질환"], birth_year=1988),
+     "turns": ["엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?", "60세", "<후보1>"],
+     "steps": [["추가 질문"], ["후보 선택"], JUDGE], "card": True,
+     "applied": lambda p: p.birth_year == YEAR - 60 and not p.pregnant and not p.conditions, "memo": "로그인 · 내 정보 있음"},
+    {"no": 33, "profile": PREGNANT, "turns": ["엄마가 열이 나는데 무슨 약 드시면 돼?", "60세", "<후보1>"],
+     "steps": [["추가 질문"], ["설명"], JUDGE], "card": True,
+     "applied": lambda p: p.birth_year == YEAR - 60 and not p.pregnant and not p.conditions},
+    {"no": 34, "profile": PREGNANT, "turns": ["아버지가 75세신데 타이레놀이랑 판콜에이 같이 드셔도 돼?", "<후보1>"],
+     "steps": [["후보 선택"], JUDGE], "card": True,
+     "applied": lambda p: p.birth_year in (YEAR - 75, YEAR - 76) and not p.pregnant and not p.conditions,
+     "memo": "나이를 말한 뒤 버튼을 눌러도 그 나이로 판정"},
+    # 같은 아이디로 같은 질문을 다시 함 (대화 기록이 남아 있어 LLM 이 Tool 없이 앞 답을 베낄 수 있음)
+    {"no": 35, "profile": Profile(conditions=["고혈압", "위장질환"], birth_year=1988),
+     "turns": ["엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?", "60세", "<후보1>", "엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?"],
+     "steps": [["추가 질문"], ["후보 선택"], JUDGE, ["추가 질문", "후보 선택"] + JUDGE]},
+    {"no": 36, "profile": Profile(conditions=["고혈압"]), "turns": ["판콜에이 먹어도 돼?", "판콜에이 먹어도 돼?"],
+     "steps": [JUDGE, JUDGE], "card": True},
 ]
 
 # 개수 · 횟수를 말했는지 (말하지 않았으면 check_daily_dose 를 부르면 안 됨)
@@ -130,6 +151,9 @@ def run_turn(login_id, question):
     before = len(agent.get_state(config).values.get("messages", []))
     _seen.clear()
     res = chat_service.chat(ChatRequest(message=question), login_id)
+    # 코드가 LLM 없이 바로 나이를 물으면 verify 를 거치지 않음
+    if "verdict" not in _seen and res.answer == chat_service.AGE_ANSWER:
+        _seen["verdict"] = "추가 질문"
     calls, statuses = [], []
     for msg in agent.get_state(config).values.get("messages", [])[before:]:
         if isinstance(msg, AIMessage):
@@ -139,8 +163,12 @@ def run_turn(login_id, question):
     return res, _seen.get("verdict"), calls, statuses
 
 
-def check(case, res, verdict, calls, statuses):
+def check(case, res, verdict, calls, statuses, steps):
     fails, warns = [], []
+    # 턴마다 기대 verdict (마지막 턴은 아래 verdicts 와 같이 봄)
+    for i, (want, got) in enumerate(zip(case.get("steps", []), steps), 1):
+        if got not in want:
+            fails.append(f"{i}턴 verdict {got} (기대 {'/'.join(want)})")
     names = [n for n, _ in calls]
     last_args = {n: a for n, a in calls}
 
@@ -159,6 +187,10 @@ def check(case, res, verdict, calls, statuses):
             fails.append("인자 볼 Tool 없음")
     if case.get("card") and res.judgement is None:
         fails.append("판정 카드 없음")
+    elif verdict in JUDGE and res.judgement is None:
+        fails.append("판정 단계인데 카드 없음")
+    if case.get("applied") and res.judgement is not None and not case["applied"](res.judgement.profile_applied):
+        fails.append(f"카드에 적용된 정보 다름 {res.judgement.profile_applied.model_dump()}")
     if case.get("card") is False and res.judgement is not None:
         fails.append("설명 질문에 판정 카드")
     if any(s != "exact" for s in statuses) and res.judgement is not None:
@@ -203,14 +235,19 @@ def main():
         login_id = f"eval-{case['no']}-{time.time()}"
         put_profile(login_id, case.get("profile", NO_INFO))
         start = time.time()
-        res = None
+        res, steps = None, []
         for question in case["turns"]:
+            # 누를 후보 버튼이 없으면 여기서 멈춤 (verdict 를 "버튼 없음"으로 남겨 FAIL)
+            if question == "<후보1>" and not (res and res.candidates):
+                steps.append(verdict := "버튼 없음")
+                break
             if question == "<후보1>":
-                question = res.candidates[0].item_name if res and res.candidates else question
+                question = res.candidates[0].item_name
             res, verdict, calls, statuses = run_turn(login_id, question)
+            steps.append(verdict)
         delete_session_profile(login_id)
 
-        fails, warns = check(case, res, verdict, calls, statuses)
+        fails, warns = check(case, res, verdict, calls, statuses, steps)
         names = [n for n, _ in calls]
         status = "FAIL" if fails else "PASS"
         print(f"{case['no']:>2} {status} {verdict} {names}")
@@ -220,7 +257,7 @@ def main():
             print(f"     △ {w}")
         rows.append({
             "no": case["no"], "question": " → ".join(case["turns"]), "status": status, "fails": fails, "warns": warns,
-            "verdict": verdict, "calls": calls, "answer": res.answer,
+            "verdict": verdict, "steps": steps, "calls": calls, "answer": res.answer,
             "card": res.judgement.level if res.judgement else None,
             "candidates": [c.item_name for c in res.candidates], "sec": round(time.time() - start, 1),
             "memo": case.get("memo", ""),
