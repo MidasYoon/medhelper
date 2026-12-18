@@ -1,0 +1,15 @@
+﻿condition,model,n_contra,n_safe,recall_strict,recall_lenient,missed_as_ok,false_alarm,reason_correct,unparsed,errors,avg_sec,avg_in_tok,avg_out_tok
+names+ingr,global.amazon.nova-2-lite-v1:0,20,20,0.35,1.0,0,0.1,0.286,0,0,1.18,261,115
+names+ingr,apac.amazon.nova-pro-v1:0,20,20,0.35,1.0,0,0.05,0.286,0,0,1.39,353,125
+names+ingr,global.anthropic.claude-sonnet-5-5,20,20,0.5,0.6,0,0.05,1.0,19,0,3.02,340,316
+names+ingr,global.anthropic.claude-opus-5-5,20,20,0.55,0.55,0,0.05,0.818,24,0,4.91,340,356
+names,global.amazon.nova-2-lite-v1:0,20,20,0.3,0.95,1,0.1,0.667,0,0,1.2,242,133
+names,apac.amazon.nova-pro-v1:0,20,20,0.4,1.0,0,0.0,0.75,0,0,1.02,334,133
+names,global.anthropic.claude-haiku-4-5-20251001-v1:0,0,0,0.0,0.0,0,0.0,0.0,0,40,0.0,0,0
+names,global.anthropic.claude-sonnet-5-5,20,20,0.3,0.4,0,0.0,0.833,27,0,3.44,310,360
+names,global.anthropic.claude-opus-5-5,20,20,0.45,0.45,0,0.0,1.0,29,0,4.85,310,372
+names,global.openai.gpt-5.5,20,20,0.4,0.4,0,0.0,1.0,24,0,4.21,194,353
+names+ingr,global.anthropic.claude-haiku-4-5-20251001-v1:0,0,0,0.0,0.0,0,0.0,0.0,0,2,0.0,0,0
+names+ingr,global.anthropic.claude-haiku-5-5,2,0,1.0,1.0,0,0.0,1.0,0,0,3.33,336,578
+-,DB check_dur,20,20,1.0,1.0,0,0.0,1.0,0,0,0.005,0,0
+names+ingr,global.openai.gpt-5.5,0,0,0.0,0.0,0,0.0,0.0,0,40,0.0,0,0

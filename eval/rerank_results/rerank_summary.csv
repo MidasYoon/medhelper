@@ -1,0 +1,4 @@
+﻿method,queries,success,errors,precision,hit1,hit5,mrr,mean_retrieval_sec,mean_rerank_sec,mean_total_sec,rerank_over_service_timeout
+Hybrid (no rerank),10,10,0,0.98,1,1,1.0,0.166,0.0,0.166,0
+Amazon Rerank 1.0,10,10,0,1.0,1,1,1.0,0.166,0.5979,0.764,0
+Cohere Rerank 3.5,10,10,0,1.0,1,1,1.0,0.166,0.2881,0.4542,0

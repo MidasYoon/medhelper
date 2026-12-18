@@ -1,0 +1,6 @@
+C:\seunga-workspace\team project\3.langchain\medhelper\.venv\Lib\site-packages\langchain_aws\chat_models\bedrock_converse.py:1433: UserWarning: Model moonshotai.kimi-k3 does not support temperature; ignoring the provided value.
+  params = self._converse_params(
+Deserializing unregistered type agents.prompts.MedAnswer from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('agents.prompts', 'MedAnswer')]
+C:\seunga-workspace\team project\3.langchain\medhelper\.venv\Lib\site-packages\langchain_aws\chat_models\bedrock_converse.py:1433: UserWarning: Model moonshotai.kimi-k3 does not support temperature; ignoring the provided value.
+  params = self._converse_params(
+Rerank 실패 (시간 초과 2.0초) → 합치기 결과 상위 5개 사용

@@ -1,0 +1,1718 @@
+{
+  "region": "ap-northeast-1",
+  "corpus": "efcy",
+  "corpus_size": 4736,
+  "max_chars": 400,
+  "excluded_doc_ids": [],
+  "similarity": "cosine",
+  "k": 5,
+  "relevance_method": "keyword_proxy",
+  "titan_vectors_reused": true,
+  "cohere_document_embedding_sec": 57.23501619999297,
+  "rows": [
+    {
+      "id": 1,
+      "query": "두통에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.12215569987893105,
+      "search_sec": 0.004579200176522136,
+      "total_sec": 0.12673490005545318,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "200610627:efcy",
+            "item_seq": "200610627",
+            "item_name": "사리돈에이정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "5b15c3974900d8f9159b4865d50a3e5d2fdbae7332b9c9d83c4fd7d96a6982b1"
+          },
+          "body": "이 약은 두통, 치통, 발치 후 동통, 인후통, 귀의 통증, 관절통, 신경통, 요통, 근육통, 견통, 타박통, 골절통, 염좌통, 월경통(생리통) 외상통의 진통과 오한, 발열 시의 해열에 사용합니다.",
+          "cosine": 0.4800570011138916,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "200502128:efcy",
+            "item_seq": "200502128",
+            "item_name": "다아펜정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "b70a61b35d68b8e1a6ecc6803cefa1ed0342009b95f226a014a65775d9adb504"
+          },
+          "body": "이 약은 두통, 치통, 관절통, 신경통, 근육통, 염좌통(삔 통증), 월경통(생리통)에 사용합니다.",
+          "cosine": 0.4659726917743683,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200502450:efcy",
+            "item_seq": "200502450",
+            "item_name": "편해정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "d672396f280caa18619f01def3088e9536be07ef5f11165202d40597316bb5da"
+          },
+          "body": "이 약은 두통, 신경통, 근육통, 생리통, 염좌통, 감기로 인한 발열 및 동통과 치통, 관절통, 류마티양 동통에 사용합니다.",
+          "cosine": 0.46022260189056396,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "200703212:efcy",
+            "item_seq": "200703212",
+            "item_name": "명랑에스산",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "255404884d4957b73345d54f4bd252f6ba57c4e11173a82119c0043c8f14967e"
+          },
+          "body": "이 약은 두통, 치통, 발치 후의 동통, 인후통, 귀의통증, 관절통, 신경통, 요통, 근육통, 견통, 타박통, 골절통, 염좌통, 월경통(생리통), 외상통의 진통, 오한, 발열 시의 해열에 사용합니다.",
+          "cosine": 0.45908257365226746,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202103770:efcy",
+            "item_seq": "202103770",
+            "item_name": "속콜펜정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "5e7204e66368ae82822abd984d81f006484d96812474d48d46659fb3a647dee2"
+          },
+          "body": "이 약은 두통, 치통, 발치(이를 뽑음) 후 동통(통증), 인후(목구멍)통, 귀의 통증, 관절통, 신경통, 요(허리)통, 근육통, 견통(어깨결림, 어깨통증), 타박통, 골절통, 염좌통(삠통증), 월경통(생리통), 외상(상처)통의 진통 오한(춥고 떨리는 증상) 및 발열 시의 해열에 사용합니다.",
+          "cosine": 0.4555917978286743,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 1,
+      "query": "두통에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.12532470002770424,
+      "search_sec": 0.0029665001202374697,
+      "total_sec": 0.1282912001479417,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "197200483:efcy",
+            "item_seq": "197200483",
+            "item_name": "뇌선",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "189c93945304752f2d0ee7845282b76da49a0196c09fb07fed4fdd1359925ad6"
+          },
+          "body": "이 약은 두통, 치통, 발치후 동통, 인후통, 귀의 통증, 관절통, 신경통, 요통, 근육통, 견통, 타박통, 골절통, 염좌통, 월경통(생리통), 외상통의 진통, 오한, 발열 시의 해열에 사용합니다.",
+          "cosine": 0.7313320636749268,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "199500967:efcy",
+            "item_seq": "199500967",
+            "item_name": "뇌신에이산",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "a8315e82feb3119191ee1820f025c41889fb7e891133bca5cfc69bd21bc748cb"
+          },
+          "body": "이 약은 두통, 치통, 발치후의 동통, 인후통, 귀의 통증, 관절통, 신경통, 요통, 근육통, 견통, 타박통, 골절통, 염좌통, 월경통(생리통), 외상통의 진통, 오한, 발열 시의 해열에 사용합니다.",
+          "cosine": 0.7157034873962402,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200500864:efcy",
+            "item_seq": "200500864",
+            "item_name": "졸리민정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "990370391ce4e1c9b22275d861d0e01e8cccad23e4e64c430acf31b21f3c10f2"
+          },
+          "body": "이 약은 두통, 동통 및 불면증을 수반하는 통증, 발열의 일시적 완화에 사용합니다.",
+          "cosine": 0.7105954885482788,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "199600625:efcy",
+            "item_seq": "199600625",
+            "item_name": "루트펜325밀리그램정(아세트아미노펜)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "9dd81255fae7eecc7061e8a0ba30ca14fd9e50559dac78ef25a60d55696b24d2"
+          },
+          "body": "이 약은 감기로 인한 발열 및 동통(통증), 두통, 신경통, 근육통, 월경통, 염좌통(삔 통증)과 치통, 관절통, 류마티양 동통(통증)에 사용합니다.",
+          "cosine": 0.7102963328361511,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202401379:efcy",
+            "item_seq": "202401379",
+            "item_name": "케이파이리보아세트산",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "402278f9b1c8e1466e21c40d1f559fb49a352119b6490b04fd39f7b495a14b05"
+          },
+          "body": "이 약은 두통, 치통, 발치후 동통(통증), 인후통, 귀의 통증, 관절통, 신경통, 요통, 근육통, 견통(어깨결림), 타박통, 골절통, 염좌통(삠통증), 월경통(생리통), 외상통의 진통, 오한, 발열시의 해열에 사용합니다.",
+          "cosine": 0.7098286151885986,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 2,
+      "query": "발열에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.12530929991044104,
+      "search_sec": 0.002476699883118272,
+      "total_sec": 0.1277859997935593,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "201305834:efcy",
+            "item_seq": "201305834",
+            "item_name": "디프로펜시럽(덱시부프로펜)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "a3a0fecc98d9eb69ff9a54fbd504a03e6ee59c91f101853bddf8329e475ffaa4"
+          },
+          "body": "이 약은 급성 상기도 감염으로 인한 발열 시 해열에 사용합니다.",
+          "cosine": 0.632325291633606,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "201005800:efcy",
+            "item_seq": "201005800",
+            "item_name": "코코페디시럽(덱시부프로펜)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "055b084afb89deba23e16bf3ee338c1fd2d73bde86233203eaa506b7c4455a02"
+          },
+          "body": "이 약은 급성 상기도 감염으로 인한 발열시 해열에 사용합니다.",
+          "cosine": 0.6241697072982788,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200001147:efcy",
+            "item_seq": "200001147",
+            "item_name": "스몰크림(프레드니솔론발레로아세테이트)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "f7507377350d8cb2d0689d8c19aae9b838d1bb0234630469f8d5e9f14150d9f8"
+          },
+          "body": "이 약은 습진, 피부염군(진행성 지장각피증, 만성단순태선 포함), 양진(가려움발진)군(구진두드러기 포함), 벌레물린데, 건선, 손바닥 및 발바닥 농포증에 사용합니다.",
+          "cosine": 0.6108201742172241,
+          "keyword_match": 0
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202101211:efcy",
+            "item_seq": "202101211",
+            "item_name": "물린쿨에스겔",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "2349cafabca6379aa6d16055931ceebfc274d4949937f49762394b339bb3017d"
+          },
+          "body": "이 약은 습진, 피부염, 땀띠, 옻 등에 의한 피부염, 가려움, 벌레물림, 두드러기, 동창(언 상처)에 사용합니다.",
+          "cosine": 0.5953096151351929,
+          "keyword_match": 0
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "199102142:efcy",
+            "item_seq": "199102142",
+            "item_name": "복합써스펜좌약",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "9d701b153f4a2b406c3d0230c4646e3b74aa204b239d5503e493b869f6646e5e"
+          },
+          "body": "이 약은 감기로 인한 발열 및 통증에 사용합니다.",
+          "cosine": 0.5947366952896118,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 0.6,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 2,
+      "query": "발열에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.11647499981336296,
+      "search_sec": 0.002824600087478757,
+      "total_sec": 0.11929959990084171,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "202003405:efcy",
+            "item_seq": "202003405",
+            "item_name": "보령펜시럽(덱시부프로펜)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "a3a0fecc98d9eb69ff9a54fbd504a03e6ee59c91f101853bddf8329e475ffaa4"
+          },
+          "body": "이 약은 급성 상기도 감염으로 인한 발열 시 해열에 사용합니다.",
+          "cosine": 0.38756048679351807,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "201903568:efcy",
+            "item_seq": "201903568",
+            "item_name": "독립덱시부펜시럽(덱시부프로펜)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "055b084afb89deba23e16bf3ee338c1fd2d73bde86233203eaa506b7c4455a02"
+          },
+          "body": "이 약은 급성 상기도 감염으로 인한 발열시 해열에 사용합니다.",
+          "cosine": 0.38130754232406616,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "201705259:efcy",
+            "item_seq": "201705259",
+            "item_name": "일펜정(이부프로펜리신)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "54dd8fbf1f0175584e3b7be26b4963b315a5db7fd1eeccef89bbb91158e2dc0e"
+          },
+          "body": "이 약은 관절통(류마티스 관절염, 골관절염), 요통, 두통, 치통, 월경통, 외상 후 통증, 감기로 인한 발열에 사용합니다.",
+          "cosine": 0.354165643453598,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "199102142:efcy",
+            "item_seq": "199102142",
+            "item_name": "복합써스펜좌약",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "9d701b153f4a2b406c3d0230c4646e3b74aa204b239d5503e493b869f6646e5e"
+          },
+          "body": "이 약은 감기로 인한 발열 및 통증에 사용합니다.",
+          "cosine": 0.3425753712654114,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "200703212:efcy",
+            "item_seq": "200703212",
+            "item_name": "명랑에스산",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "255404884d4957b73345d54f4bd252f6ba57c4e11173a82119c0043c8f14967e"
+          },
+          "body": "이 약은 두통, 치통, 발치 후의 동통, 인후통, 귀의통증, 관절통, 신경통, 요통, 근육통, 견통, 타박통, 골절통, 염좌통, 월경통(생리통), 외상통의 진통, 오한, 발열 시의 해열에 사용합니다.",
+          "cosine": 0.33657366037368774,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 3,
+      "query": "속쓰림에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.12093959981575608,
+      "search_sec": 0.002539200009778142,
+      "total_sec": 0.12347879982553422,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "202104142:efcy",
+            "item_seq": "202104142",
+            "item_name": "제일파네린정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "f8a6bbc7c29da55f134deabad67e00f265823a6134187793befb0ef8b788652f"
+          },
+          "body": "이 약은 위통, 복통, 산통, 위산과다, 속쓰림에 사용합니다.",
+          "cosine": 0.3773416578769684,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "202501470:efcy",
+            "item_seq": "202501470",
+            "item_name": "아모틴정10mg(파모티딘)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "af1ee23f3a1329090f6258e235e498042d90104ba1346dbc9b8add0fb3c01f98"
+          },
+          "body": "이 약은 위산과다, 속쓰림, 신트림에 사용합니다.",
+          "cosine": 0.3579953908920288,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200001305:efcy",
+            "item_seq": "200001305",
+            "item_name": "복합탈시드추어블정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "164c3e899ac5b246b8852a8945876a7ec20f26fc7644f50cc18fb04a7967e9cf"
+          },
+          "body": "이 약은 속쓰림, 위부불쾌감, 위통, 위산과다, 구역, 구토, 위부팽만감, 체함, 신트림에 사용합니다.",
+          "cosine": 0.3517865538597107,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202107352:efcy",
+            "item_seq": "202107352",
+            "item_name": "쑥베린정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "1914fcc65f4eaf2b2e62dca7f7837d40f739ebb0973b2f858c15eb82b3268a67"
+          },
+          "body": "이 약은 위통, 복통(배아픔), 산통, 위산과다, 속쓰림에 사용합니다.",
+          "cosine": 0.3062053322792053,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202006476:efcy",
+            "item_seq": "202006476",
+            "item_name": "시메탑정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "1415447f143d4a715eb7dd0461fea8bd5626a80c5b86266db2d42dd89212e9ef"
+          },
+          "body": "이 약은 위통, 속쓰림, 체함, 구역에 사용합니다.",
+          "cosine": 0.2921378016471863,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 3,
+      "query": "속쓰림에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.17418279987759888,
+      "search_sec": 0.0037261000834405422,
+      "total_sec": 0.17790889996103942,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "202501043:efcy",
+            "item_seq": "202501043",
+            "item_name": "일양쓰리쏙정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "fb6f1aca9cdbeba5a0f807443f7c734b46ff186dfee94486e47d8bfd9cc9785f"
+          },
+          "body": "이 약은 위산과다, 속쓰림, 위부불쾌감, 위부팽만감, 체함, 구역, 구토, 위통, 신트림에 사용합니다.",
+          "cosine": 0.6993588805198669,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "200302155:efcy",
+            "item_seq": "200302155",
+            "item_name": "파모콤푸츄정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "7be6a069b078f6eb76625798e834922530ce5e459f1bc54d04bc106e9d9c5de3"
+          },
+          "body": "이 약은 위산과다 및 속쓰림과 관련된 가슴앓이의 경감에 사용합니다.",
+          "cosine": 0.6838310360908508,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "202000831:efcy",
+            "item_seq": "202000831",
+            "item_name": "파모트리정10밀리그램(파모티딘)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "af1ee23f3a1329090f6258e235e498042d90104ba1346dbc9b8add0fb3c01f98"
+          },
+          "body": "이 약은 위산과다, 속쓰림, 신트림에 사용합니다.",
+          "cosine": 0.681553840637207,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202300978:efcy",
+            "item_seq": "202300978",
+            "item_name": "속콜시럽",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "901aa443d09976a3ca394fdc099a29f02c7fa19dd197e5c6cb53e3b74cb1cb60"
+          },
+          "body": "이 약은 감기의 여러증상(콧물, 코막힘, 재채기, 인후(목구멍)통, 기침, 가래, 오한(춥고 떨리는 증상), 발열, 두통, 관절통, 근육통)의 완화에 사용합니다.",
+          "cosine": 0.6812758445739746,
+          "keyword_match": 0
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "200001305:efcy",
+            "item_seq": "200001305",
+            "item_name": "복합탈시드추어블정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "164c3e899ac5b246b8852a8945876a7ec20f26fc7644f50cc18fb04a7967e9cf"
+          },
+          "body": "이 약은 속쓰림, 위부불쾌감, 위통, 위산과다, 구역, 구토, 위부팽만감, 체함, 신트림에 사용합니다.",
+          "cosine": 0.6762803792953491,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 0.8,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 4,
+      "query": "콧물에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.13299099984578788,
+      "search_sec": 0.003537100041285157,
+      "total_sec": 0.13652809988707304,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "200200757:efcy",
+            "item_seq": "200200757",
+            "item_name": "리노콜드시럽",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "b7923710366e1ffab1073672568920ebf9b755811d99659640d2e1f67c31fe33"
+          },
+          "body": "이 약은 감기 또는 알레르기성 및 혈관운동성 비염(코염)에 의한 재채기, 콧물, 코막힘, 눈물과 부비동염에 의한 비충혈(코막힘)의 일시적 완화에 사용합니다.",
+          "cosine": 0.6853870153427124,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "201402832:efcy",
+            "item_seq": "201402832",
+            "item_name": "노즈쏙정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "904068370043c483d39d23689145f324506bf4316e273b33aff1d68e5e3e3745"
+          },
+          "body": "이 약은 코감기, 알레르기 및 혈관운동성 코염에 의한 재채기, 콧물, 코막힘, 눈물의 완화에 사용합니다.",
+          "cosine": 0.6848809719085693,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "201308196:efcy",
+            "item_seq": "201308196",
+            "item_name": "노즈쿨점비액",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "ed72e5dfb5c8ad890f53f7041059e83a72343d959b90d0156a99b6a242b8d27e"
+          },
+          "body": "이 약은 코감기(급성비염), 알레르기성 비염 또는 부비동염에 의한 코막힘, 콧물, 재채기, 머리무거움의 완화에 사용합니다.",
+          "cosine": 0.6752647161483765,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202302922:efcy",
+            "item_seq": "202302922",
+            "item_name": "락콜드액",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "4f087c8a082799ced90f0c6c8d474f32cc4b7920bb5e5c103c4ee128798e5366"
+          },
+          "body": "이 약은 감기의 여러 증상(콧물, 코막힘, 재채기, 인후통, 기침, 가래, 오한, 발열, 두통, 관절통, 근육통)의 완화에 사용합니다.",
+          "cosine": 0.6741940379142761,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202402515:efcy",
+            "item_seq": "202402515",
+            "item_name": "노즈스위퍼스프레이(염화나트륨)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "0c8a98ae9eedfe55ed88a854fe3f7af4e5ab736a66bed6a8e8eb8ec06ccd6303"
+          },
+          "body": "이 약은 코점막 분비물 또는 화농성 (곪음)으로 인한 코막힘에 코 안 세척 및 비점막 건조증상의 완화에 사용합니다.",
+          "cosine": 0.6737275123596191,
+          "keyword_match": 0
+        }
+      ],
+      "precision": 0.8,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 4,
+      "query": "콧물에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.16042969981208444,
+      "search_sec": 0.0036866001319140196,
+      "total_sec": 0.16411629994399846,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "201901010:efcy",
+            "item_seq": "201901010",
+            "item_name": "그린코플시럽(딸기향, 바나나향)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "309c0802c299993423adbaf4fc3b07ef55dee5a94268f5afa4d48c98da76f477"
+          },
+          "body": "이 약은 기침, 가래, 콧물, 코막힘, 재채기에 사용합니다.",
+          "cosine": 0.418071448802948,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "201907005:efcy",
+            "item_seq": "201907005",
+            "item_name": "노즈원큐나잘스프레이(무향,멘톨향)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "aef3db449aa30d6166f4a906e3c24be5db0fc255121562ca5fd561c428f65423"
+          },
+          "body": "이 약은 감기, 비염, 부비동염, 수술로 인한 비강 염증에 의한 코막힘, 콧물의 완화에 사용합니다.",
+          "cosine": 0.41392773389816284,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "202500153:efcy",
+            "item_seq": "202500153",
+            "item_name": "파워콜노즈큐연질캡슐",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "91e6dcdda63a61c38a0beee815dea5b32ff0cef7788983ffa912b30f3cbae755"
+          },
+          "body": "이 약은 콧물, 코막힘, 재채기, 인후(목구멍)통, 오한, 발열, 두통, 관절통, 근육통 등 감기의 여러 증상의 완화에 사용합니다.",
+          "cosine": 0.30893218517303467,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202403030:efcy",
+            "item_seq": "202403030",
+            "item_name": "엑스콜큐콜드시럽",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "4cb352d97a5653d15e7825f255a5cc95819ae4063213d81bbdb1b669b15fcc92"
+          },
+          "body": "이 약은 콧물, 코막힘, 재채기, 인후(목구멍)통, 기침, 가래, 오한(춥고 떨리는 증상), 발열, 두통, 관절통, 근육통 등 감기의 제증상의 완화에 사용합니다.",
+          "cosine": 0.30780500173568726,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202400648:efcy",
+            "item_seq": "202400648",
+            "item_name": "프리노즈에스정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "485ee6b245a1ea1cfb88246ce0d00e03cd10534dafbdfb02c92d62b8a1c8ad30"
+          },
+          "body": "이 약은 콧물, 코막힘, 재채기, 인후통, 춥고 떨리는 증상의 오한, 발열, 두통, 관절통, 근육통 등 감기의 여러 증상의 완화에 사용합니다.",
+          "cosine": 0.304749071598053,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 5,
+      "query": "기침에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.1319548999890685,
+      "search_sec": 0.0032681000884622335,
+      "total_sec": 0.13522300007753074,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "202400039:efcy",
+            "item_seq": "202400039",
+            "item_name": "챔프코프에스액",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "c13cc265b0d028948e9137f6bbbcd85efc1733297db2e7b01db919282e44b19d"
+          },
+          "body": "이 약은 기침, 가래에 사용합니다.",
+          "cosine": 0.5053082704544067,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "202300511:efcy",
+            "item_seq": "202300511",
+            "item_name": "큐어코프에이연질캡슐",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "0e754a23face9fab966fffffe13ba4e2fd860cc800ad38092d67ac1077248f4d"
+          },
+          "body": "이 약은 기침·가래에 사용합니다.",
+          "cosine": 0.46287673711776733,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "202402460:efcy",
+            "item_seq": "202402460",
+            "item_name": "자오코프액",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "34d2238b12dc2174b31fa25ce77e607d31d87a08c59e9305ed94d6d0dc1d46ba"
+          },
+          "body": "이 약은 기침, 가래, 천식에 사용합니다.",
+          "cosine": 0.4441426992416382,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "201901010:efcy",
+            "item_seq": "201901010",
+            "item_name": "그린코플시럽(딸기향, 바나나향)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "309c0802c299993423adbaf4fc3b07ef55dee5a94268f5afa4d48c98da76f477"
+          },
+          "body": "이 약은 기침, 가래, 콧물, 코막힘, 재채기에 사용합니다.",
+          "cosine": 0.43532079458236694,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "200201397:efcy",
+            "item_seq": "200201397",
+            "item_name": "프리비투스현탁액(레보클로페라스틴펜디조산염)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "f7a77281c3f4170edc5c4c137ff76c4b942d8a8585fd48cfd7135cd216a18ab7"
+          },
+          "body": "이 약은 기침의 완화에 사용합니다.",
+          "cosine": 0.4259330630302429,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 5,
+      "query": "기침에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.16573690017685294,
+      "search_sec": 0.003681599861010909,
+      "total_sec": 0.16941850003786385,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "202007568:efcy",
+            "item_seq": "202007568",
+            "item_name": "세코라시럽",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "b66e417a8427f123dc9d4e96fa66c727a913efc35deca31177a9851810b7a1b2"
+          },
+          "body": "이 약은 급만성 호흡기 질환(기관지염, 인후두염, 비인두염등)에서의 기침, 가래와 소아의 유행성 감기, 감기시 기침에 사용합니다.",
+          "cosine": 0.7395013570785522,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "201708262:efcy",
+            "item_seq": "201708262",
+            "item_name": "엑스코프디시럽",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "309c0802c299993423adbaf4fc3b07ef55dee5a94268f5afa4d48c98da76f477"
+          },
+          "body": "이 약은 기침, 가래, 콧물, 코막힘, 재채기에 사용합니다.",
+          "cosine": 0.7376443147659302,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200302278:efcy",
+            "item_seq": "200302278",
+            "item_name": "세브론에이시럽",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "c6186a163820c49d7af3baecb9a12a7973d36c167132fa8028104e2b2fe12d07"
+          },
+          "body": "이 약은 급만성 호흡기 질환(기관지염, 인후두염, 비인두염 등)의 기침, 가래와 소아의 유행성 감기, 감기 시 기침에 사용합니다.",
+          "cosine": 0.7361481189727783,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202005275:efcy",
+            "item_seq": "202005275",
+            "item_name": "뮤코에이시럽",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "b24718f37f473af3234647e01a8552166e7b59ffbd97364a5536ad2c75dfe092"
+          },
+          "body": "이 약은 급만성 호흡기 질환(기관지염, 인후두염, 비인두염등)의 기침, 가래와 소아의 유행성 감기, 감기시 기침에 사용합니다.",
+          "cosine": 0.7320120334625244,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "196900058:efcy",
+            "item_seq": "196900058",
+            "item_name": "코푸시럽에스",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "c13cc265b0d028948e9137f6bbbcd85efc1733297db2e7b01db919282e44b19d"
+          },
+          "body": "이 약은 기침, 가래에 사용합니다.",
+          "cosine": 0.7243486642837524,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 6,
+      "query": "소화불량에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.14471689984202385,
+      "search_sec": 0.0039524000603705645,
+      "total_sec": 0.14866929990239441,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "199902902:efcy",
+            "item_seq": "199902902",
+            "item_name": "가레오액(디히드록시디부틸에테르)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "8a8617f3d6b0b8485792144580ed8e0b79aeb345b2a7ad95aefe3366ec3f7199"
+          },
+          "body": "이 약은 소화불량증상(복부팽만감, 소화의 지연, 트림, 구역)의 개선에 사용합니다.",
+          "cosine": 0.7159998416900635,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "202102900:efcy",
+            "item_seq": "202102900",
+            "item_name": "판크레아정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "bfcccd1a7be175662cdd0f394c53389994d9f80a60da3abf30ace8b35ef4ea7d"
+          },
+          "body": "이 약은 소화불량, 식욕감퇴(식욕부진), 과식, 체함, 소화촉진, 소화불량으로 인한 위부(상복부)팽만감에 사용합니다.",
+          "cosine": 0.6992114186286926,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "201903734:efcy",
+            "item_seq": "201903734",
+            "item_name": "소와엔정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "54d88bc8a8bd2647efcf7a80ffb6ebf9d4d90e8f0368aebd4bd6ead0e76df6f0"
+          },
+          "body": "이 약은 소화불량, 식욕감퇴(식욕부진), 과식, 체함, 소화촉진, 소화불량으로 인한 위부팽만감에 사용합니다.",
+          "cosine": 0.6972330212593079,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "201109596:efcy",
+            "item_seq": "201109596",
+            "item_name": "더블락캡슐",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "89752a4172e4055bd95d8def3ee0f30cb736e3d19c601a6f78388c03ccc80a39"
+          },
+          "body": "이 약은 소화불량, 식욕감퇴(식욕부진), 과식, 체함, 소화촉진, 소화불량으로 인한 위부팽만감, 정장, 변비, 묽은 변, 복부팽만감, 장내이상발효에 사용합니다.",
+          "cosine": 0.6958131790161133,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202105320:efcy",
+            "item_seq": "202105320",
+            "item_name": "위엔자임유디정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "9749c9ecca3d94d7c05441a1b0c3088449e7144e25ad53868eb4e518598514a8"
+          },
+          "body": "이 약은 소화불량, 소화불량으로 인한 위부팽만감, 식욕감퇴, 과식, 체함, 소화촉진에 사용합니다.",
+          "cosine": 0.6932752728462219,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 6,
+      "query": "소화불량에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.11738019995391369,
+      "search_sec": 0.003768899943679571,
+      "total_sec": 0.12114909989759326,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "199902902:efcy",
+            "item_seq": "199902902",
+            "item_name": "가레오액(디히드록시디부틸에테르)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "8a8617f3d6b0b8485792144580ed8e0b79aeb345b2a7ad95aefe3366ec3f7199"
+          },
+          "body": "이 약은 소화불량증상(복부팽만감, 소화의 지연, 트림, 구역)의 개선에 사용합니다.",
+          "cosine": 0.5624286532402039,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "199603130:efcy",
+            "item_seq": "199603130",
+            "item_name": "씨씨콤연질캡슐(수출명 : Biosliver Soft Cap.)(수출용)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "95a5711fd2a9cee98d1cee596eaf23fa39af7294401f7691b8b48004d82b94ce"
+          },
+          "body": "이 약은 간기능 저하로 인한 소화불량의 보조치료에 사용합니다.",
+          "cosine": 0.5218933820724487,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200103049:efcy",
+            "item_seq": "200103049",
+            "item_name": "하이스탈정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "92ac741ee089c49a297124f032479165969a872f367526c9ac11aea4fc8437e3"
+          },
+          "body": "이 약은 소화성 궤양에 따른 위산과다, 속쓰림, 위부불쾌감, 위부팽만감, 식체(위체), 구역, 구토, 위통, 신트림, 소화불량 증상의 개선에 사용합니다.",
+          "cosine": 0.5083410739898682,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202105320:efcy",
+            "item_seq": "202105320",
+            "item_name": "위엔자임유디정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "9749c9ecca3d94d7c05441a1b0c3088449e7144e25ad53868eb4e518598514a8"
+          },
+          "body": "이 약은 소화불량, 소화불량으로 인한 위부팽만감, 식욕감퇴, 과식, 체함, 소화촉진에 사용합니다.",
+          "cosine": 0.48460832238197327,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202107042:efcy",
+            "item_seq": "202107042",
+            "item_name": "배가나정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "7c5d2e259293d7e30117dafdcac6bd501cd5e7e1b987c7eb39807ffd5e0c7e1f"
+          },
+          "body": "이 약은 소화성 궤양에 따른 위산과다, 속쓰림, 위부불쾌감, 위부팽만감, 식체(위체), 구역, 구토, 위통, 신트림, 소화불량의 개선에 사용합니다.",
+          "cosine": 0.4805413782596588,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 7,
+      "query": "변비에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.11508919997140765,
+      "search_sec": 0.0034729999024420977,
+      "total_sec": 0.11856219987384975,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "202004867:efcy",
+            "item_seq": "202004867",
+            "item_name": "돌체락원스산",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "2f8fc31432da0d0e6edc940acd7a005a277897b4aa9e01a3afe504960ab59f7c"
+          },
+          "body": "이 약은 만성변비에 사용합니다.",
+          "cosine": 0.4152551293373108,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "202200874:efcy",
+            "item_seq": "202200874",
+            "item_name": "비엘락툴이지시럽(락툴로오스농축액)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "48ffa15f88bdbae60311f72e907358c7e901bd46fd08799e5ae235218a2fa402"
+          },
+          "body": "이 약은 변비(만성변비, 영·유아 및 소아의 변비, 분만 후의 변비)에 사용합니다.",
+          "cosine": 0.39791953563690186,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "202500805:efcy",
+            "item_seq": "202500805",
+            "item_name": "모닝엘시럽(락툴로오스액)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "eb0b913959a607f35e0f00f9de95d96611d37f41312c53cee99dcc14ad57747e"
+          },
+          "body": "이 약은 만성변비, 영·유아 및 소아의 변비, 분만 후의 변비에 사용합니다.",
+          "cosine": 0.3715861439704895,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "200512347:efcy",
+            "item_seq": "200512347",
+            "item_name": "둘코락스좌약(비사코딜)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "5744884ddfcf4561adc7f03fc3d1cdac41971ba9eef24d033aa8fc10ddfa45b2"
+          },
+          "body": "이 약은 급·만성변비, 수술·분만전후 및 X-선 촬영 시 장내분변 제거에 사용합니다.",
+          "cosine": 0.36816155910491943,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202200245:efcy",
+            "item_seq": "202200245",
+            "item_name": "베비움시럽(락툴로오즈농축액)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "9a9806566fbaf20bae10827a4444ba704cf034f753bb1438c1e889709298ed92"
+          },
+          "body": "이 약은 변비, 만성변비, 영·유아 및 소아의 변비, 분만 후의 변비에 사용합니다.",
+          "cosine": 0.35152554512023926,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 7,
+      "query": "변비에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.1278230999596417,
+      "search_sec": 0.00430870009586215,
+      "total_sec": 0.13213180005550385,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "200902331:efcy",
+            "item_seq": "200902331",
+            "item_name": "베베락스액",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "0775f2c75793213de5769435cb7d56b34f3f98a2c1c4821753604eb768cbb30a"
+          },
+          "body": "이 약은 변비에 사용합니다.",
+          "cosine": 0.7086322903633118,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "201400114:efcy",
+            "item_seq": "201400114",
+            "item_name": "모비락스산",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "c3581140f8f552e8e440f52e60b1a9ebf9546104a78d27ae7206d41b043bb31a"
+          },
+          "body": "이 약은 만성 변비에 사용합니다.",
+          "cosine": 0.7021890878677368,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "201309771:efcy",
+            "item_seq": "201309771",
+            "item_name": "락투즈시럽(락툴로오스액)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "eb0b913959a607f35e0f00f9de95d96611d37f41312c53cee99dcc14ad57747e"
+          },
+          "body": "이 약은 만성변비, 영·유아 및 소아의 변비, 분만 후의 변비에 사용합니다.",
+          "cosine": 0.6893248558044434,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "198400661:efcy",
+            "item_seq": "198400661",
+            "item_name": "아락실과립",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "9cac7cf9d31ce007a94ea627935b25091ed2c92c4464e44b82938eaa9b297498"
+          },
+          "body": "이 약은 변비와 변비에 수반하는 식욕부진(식욕감퇴), 복부(배부분)팽만, 장내이상발효, 치질의 완화에 사용합니다.",
+          "cosine": 0.6870715618133545,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202200874:efcy",
+            "item_seq": "202200874",
+            "item_name": "비엘락툴이지시럽(락툴로오스농축액)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "48ffa15f88bdbae60311f72e907358c7e901bd46fd08799e5ae235218a2fa402"
+          },
+          "body": "이 약은 변비(만성변비, 영·유아 및 소아의 변비, 분만 후의 변비)에 사용합니다.",
+          "cosine": 0.6801538467407227,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 8,
+      "query": "설사에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.13541609980165958,
+      "search_sec": 0.004062500083819032,
+      "total_sec": 0.13947859988547862,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "202201105:efcy",
+            "item_seq": "202201105",
+            "item_name": "마가렉스정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "98c424bad9666a0c49e27d8b3dffb230c3d6b38734c5b63be04e8292b504470a"
+          },
+          "body": "이 약은 설사, 복통(배아픔)을 수반하는 설사, 체함, 묽은 변, 토사에 사용합니다.",
+          "cosine": 0.6910979747772217,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "201706530:efcy",
+            "item_seq": "201706530",
+            "item_name": "다리아정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "4a169d9dc0da81217246a507cc60cfedf4c14a2a70bc538b6e75522d62ca8ca6"
+          },
+          "body": "이 약은 설사, 체함, 묽은 변, 토사에 사용합니다.",
+          "cosine": 0.6812187433242798,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200202423:efcy",
+            "item_seq": "200202423",
+            "item_name": "탈스탑캡슐",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "b7879868aba8d9bcb501e3b9884f551587e04361739f9c6b5c6cd23ae7e7fcce"
+          },
+          "body": "이 약은 설사, 복통을 수반하는 설사, 체함, 묽은 변, 토사에 사용합니다.",
+          "cosine": 0.678196370601654,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "199000939:efcy",
+            "item_seq": "199000939",
+            "item_name": "샤젠캡슐(니푸록사지드)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "30679c7f1a534e08e507f3185a45c90982d69f0103556e5a3bc2dd1b6802204d"
+          },
+          "body": "이 약은 급성 세균성 설사에 사용합니다.",
+          "cosine": 0.6722782850265503,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "197600614:efcy",
+            "item_seq": "197600614",
+            "item_name": "갈타제산(베타-갈락토시다제(아스퍼길루스))",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "ccba81ba27bd2d18060a4da03012d2dfcbf02e910850465ca042ddbd181a637d"
+          },
+          "body": "이 약은 1차성 유당불내증과 2차성 유당불내증(단일증후성 설사, 급성소화불량증, 감기성설사, 백색변성 설사, 만성설사, 미숙아·신생아의 설사, 경관영양식, 경구유동식등의 섭취시 유당불내에 의한 설사)에 의한 소화불량의 개선에 사용합니다.",
+          "cosine": 0.6586391925811768,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 8,
+      "query": "설사에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.16576600004918873,
+      "search_sec": 0.003429400036111474,
+      "total_sec": 0.1691954000853002,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "201907189:efcy",
+            "item_seq": "201907189",
+            "item_name": "로페리캡슐(로페라미드염산염)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "dca7d4d2fa16769f4635947086cf383079638af351baf1a19ad1eb168430b6e6"
+          },
+          "body": "이 약은 급성설사와 만성설사에 사용합니다.",
+          "cosine": 0.41154634952545166,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "202500070:efcy",
+            "item_seq": "202500070",
+            "item_name": "다이어스탑캡슐(로페라미드염산염)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "e2112216234a06dc0f8eb4f7731321ed0da6aa26d6e9a36a00a6053c2736d04d"
+          },
+          "body": "이 약은 급성설사, 만성설사에 사용합니다.",
+          "cosine": 0.4046766757965088,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "202201117:efcy",
+            "item_seq": "202201117",
+            "item_name": "일양정로환에프정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "4a169d9dc0da81217246a507cc60cfedf4c14a2a70bc538b6e75522d62ca8ca6"
+          },
+          "body": "이 약은 설사, 체함, 묽은 변, 토사에 사용합니다.",
+          "cosine": 0.3818399906158447,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "200102013:efcy",
+            "item_seq": "200102013",
+            "item_name": "엔터폴캡슐(니푸록사지드)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "30679c7f1a534e08e507f3185a45c90982d69f0103556e5a3bc2dd1b6802204d"
+          },
+          "body": "이 약은 급성 세균성 설사에 사용합니다.",
+          "cosine": 0.3812915086746216,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "201905873:efcy",
+            "item_seq": "201905873",
+            "item_name": "리어스탑캡슐",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "b7879868aba8d9bcb501e3b9884f551587e04361739f9c6b5c6cd23ae7e7fcce"
+          },
+          "body": "이 약은 설사, 복통을 수반하는 설사, 체함, 묽은 변, 토사에 사용합니다.",
+          "cosine": 0.34800586104393005,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 9,
+      "query": "근육통에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.17114760004915297,
+      "search_sec": 0.003680699970573187,
+      "total_sec": 0.17482830001972616,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "200502310:efcy",
+            "item_seq": "200502310",
+            "item_name": "리렉사정(수출용)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "90befd31ad47efd8cda633e7b019ea5b60709f61f965a535c4d2d7285f5f2635"
+          },
+          "body": "신경통, 근육통, 관절통, 요(허리)통, 염좌통(삔 통증), 견통(어깨결림), 근경련(근육경련), 근경직 등 근육의 이상 긴장을 수반하는 여러 질환에 사용합니다.",
+          "cosine": 0.557581901550293,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "201906345:efcy",
+            "item_seq": "201906345",
+            "item_name": "안티푸라민쿨파워플라스타",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "40854d2c8c174bb2dc75ce7296626c54da037b97464015774bc5b68732f3d46f"
+          },
+          "body": "이 약은 어깨 결림에 따른 어깨 ​​통증, 요통, 관절통, 근육통, 건초염(손, 손목, 발목의 통증과 부기), 팔꿈치 통증(테니스 엘보 등), 타박상, 염좌에 사용합니다.",
+          "cosine": 0.44679123163223267,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "201904285:efcy",
+            "item_seq": "201904285",
+            "item_name": "펠비고쿨플라스타",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "7f26737444b34a2c34bf5cc4a0d00d4f30bc7fc72b25d4452b85e39348474965"
+          },
+          "body": "이 약은 어깨 결림에 따른 어깨 ​​통증, 요통, 관절통, 근육통, 건초염(손·손목·발목의 통증과 붓기), 팔꿈치 통증(테니스 엘보 등), 타박상, 염좌에 사용합니다.",
+          "cosine": 0.4430980682373047,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202108048:efcy",
+            "item_seq": "202108048",
+            "item_name": "다푸러스액(작약감초탕) ",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "2412effbbbfad71c6d23f1ef6098688fbc5113799b3ff9e5f7125b120be77873"
+          },
+          "body": "이 약은 급격히 일어나는 근육의 경련을 수반하는 통증에 사용합니다.",
+          "cosine": 0.4425731301307678,
+          "keyword_match": 0
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "200502128:efcy",
+            "item_seq": "200502128",
+            "item_name": "다아펜정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "b70a61b35d68b8e1a6ecc6803cefa1ed0342009b95f226a014a65775d9adb504"
+          },
+          "body": "이 약은 두통, 치통, 관절통, 신경통, 근육통, 염좌통(삔 통증), 월경통(생리통)에 사용합니다.",
+          "cosine": 0.44133836030960083,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 0.8,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 9,
+      "query": "근육통에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.12120579998008907,
+      "search_sec": 0.00424520019441843,
+      "total_sec": 0.1254510001745075,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "200502310:efcy",
+            "item_seq": "200502310",
+            "item_name": "리렉사정(수출용)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "90befd31ad47efd8cda633e7b019ea5b60709f61f965a535c4d2d7285f5f2635"
+          },
+          "body": "신경통, 근육통, 관절통, 요(허리)통, 염좌통(삔 통증), 견통(어깨결림), 근경련(근육경련), 근경직 등 근육의 이상 긴장을 수반하는 여러 질환에 사용합니다.",
+          "cosine": 0.7204414010047913,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "202302828:efcy",
+            "item_seq": "202302828",
+            "item_name": "타세놀키즈시럽(아세트아미노펜)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "43cb462228aedf1ea64e8883967e64edd0e8634f269815bcdb349dcdfb6d8f4a"
+          },
+          "body": "이 약은 감기로 인한 발열 및 통증, 두통, 신경통, 근육통, 월경통, 삔 통증에 사용합니다.\n이 약은 치통, 관절통, 류마티양 통증에 사용합니다.",
+          "cosine": 0.7064933776855469,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200008591:efcy",
+            "item_seq": "200008591",
+            "item_name": "바이엘아스피린정500밀리그람",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "3bd21e419a1216cfa33148b665900b082a1bbca799b4bba352034e10a7501d40"
+          },
+          "body": "이 약은 두통, 치통, 인후통, 생리통, 근육 및 관절의 통증, 요통, 경미한 관절염 통증의 증상 완화와 감기로 인한 통증 및 열 증상의 완화에 사용합니다.",
+          "cosine": 0.6997354030609131,
+          "keyword_match": 0
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "201607115:efcy",
+            "item_seq": "201607115",
+            "item_name": "퍼슨쿨링겔",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "5f3b293da3ce7c7e81773cd9610ac22b99caebcf23c87ee93c39bc0fbfbb02dc"
+          },
+          "body": "이 약은 경미한(가벼운) 근육통증의 일시적 완화에 사용합니다.",
+          "cosine": 0.6989244818687439,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "202105771:efcy",
+            "item_seq": "202105771",
+            "item_name": "신비아시럽(아세트아미노펜)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "314f58da5686f15e13da62eda43082cef0187772685d8b5537afd493edf828fe"
+          },
+          "body": "이 약은 감기로 인한 발열 및 통증, 두통, 신경통, 근육통, 월경통, 염좌통(삔 통증)과 치통, 관절통, 류마티양 통증에 사용합니다.",
+          "cosine": 0.6976999044418335,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 0.8,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    },
+    {
+      "id": 10,
+      "query": "구내염에 사용합니다",
+      "model": "cohere.embed-multilingual-v3",
+      "embedding_sec": 0.13175259996205568,
+      "search_sec": 0.004014200065284967,
+      "total_sec": 0.13576680002734065,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "202203676:efcy",
+            "item_seq": "202203676",
+            "item_name": "이바네구강용스프레이(벤지다민염산염)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "0a62a0803c6ae6118f605be7b9d5c97d56101252686c27dd16f23020711f63a9"
+          },
+          "body": "이 약은 인후, 구강, 잇몸, 발치전후의 염증치료 및 진통에 사용합니다.",
+          "cosine": 0.7197844982147217,
+          "keyword_match": 0
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "199800874:efcy",
+            "item_seq": "199800874",
+            "item_name": "터치메드연고",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "32c2fc1fed97a0d73ab10bd407d732985dfca1ffe4325bbf51db3f2d5d0b3b2b"
+          },
+          "body": "이 약은 구내염, 설염에 사용합니다.",
+          "cosine": 0.7177221179008484,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "200809204:efcy",
+            "item_seq": "200809204",
+            "item_name": "구아내정",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "e676d278272c8c568eb58f4c28db1108d97ecf4bf90e38607701d6456f244ce1"
+          },
+          "body": "이 약은 육체피로, 임신ㆍ수유기, 병중ㆍ병후의 체력 저하 시 비타민 B2, B6의 보급과 구각염, 구순염, 구내염, 설염, 습진, 피부염, 옻오름, 짓무름, 여드름, 거칠어진 피부 증상의 완화에 사용합니다.",
+          "cosine": 0.7123491168022156,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "202104954:efcy",
+            "item_seq": "202104954",
+            "item_name": "이바프텐액(벤지다민염산염)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "420ab70f6a221164831018acea0b5bcf4fe9491a2932758abe5f3906e0a38bb0"
+          },
+          "body": "이 약은 치은염, 구내염, 아구창, 발치전·후, 인두염, 편도염, 방사선요법 및 삽관법 등의 물리적 원인에 의한 구강점막염의 완화에 사용합니다.",
+          "cosine": 0.709642767906189,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "201802384:efcy",
+            "item_seq": "201802384",
+            "item_name": "퍼스가글액(벤지다민염산염)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "d72ad0ed3f905566fc9d55d6c5d6a6ba9ef71f429536ed20d8261df5f414764e"
+          },
+          "body": "이 약은 치은염, 구내염, 아구창, 발치전·후, 인두염, 편도염, 방사선요법 및 삽관법 등의 물리적 원인에 의한 구강점막염에 의한 염증의 완화에 사용합니다.",
+          "cosine": 0.7049121856689453,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 0.8,
+      "hit1": 0,
+      "hit5": 1,
+      "mrr": 0.5
+    },
+    {
+      "id": 10,
+      "query": "구내염에 사용합니다",
+      "model": "amazon.titan-embed-text-v2:0",
+      "embedding_sec": 0.1189143001101911,
+      "search_sec": 0.0031882000621408224,
+      "total_sec": 0.12210250017233193,
+      "top": [
+        {
+          "rank": 1,
+          "metadata": {
+            "chunk_id": "199800874:efcy",
+            "item_seq": "199800874",
+            "item_name": "터치메드연고",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "32c2fc1fed97a0d73ab10bd407d732985dfca1ffe4325bbf51db3f2d5d0b3b2b"
+          },
+          "body": "이 약은 구내염, 설염에 사용합니다.",
+          "cosine": 0.6352059841156006,
+          "keyword_match": 1
+        },
+        {
+          "rank": 2,
+          "metadata": {
+            "chunk_id": "200501062:efcy",
+            "item_seq": "200501062",
+            "item_name": "이벤탁연고(트리암시놀론아세토니드)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "ff533e03be6c26fabaa68fbdf1c7e074c1975bcffb72bf5537cbf9603988992a"
+          },
+          "body": "이 약은 만성 박리성 치은염, 미란 또는 궤양을 수반하는 난치성 구내염 및 설염의 완화에 사용합니다.",
+          "cosine": 0.518984317779541,
+          "keyword_match": 1
+        },
+        {
+          "rank": 3,
+          "metadata": {
+            "chunk_id": "201605095:efcy",
+            "item_seq": "201605095",
+            "item_name": "이누쿨인후스프레이액(포비돈요오드)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "af0ecf54d7c14854d18b108285063d851329b4a09f807cb670aa288a4320c30a"
+          },
+          "body": "이 약은 구강내(입안) 살균소독, 인두염, 후두염, 구내염(입안염), 발치(이를 뽑음) 후 및 구내(입안) 수술 후 살균소독, 구취(입냄새)증에 사용합니다.",
+          "cosine": 0.48096686601638794,
+          "keyword_match": 1
+        },
+        {
+          "rank": 4,
+          "metadata": {
+            "chunk_id": "201605133:efcy",
+            "item_seq": "201605133",
+            "item_name": "마스원큐페이스트(트리암시놀론아세토니드)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "54e35f99dca5e713416f75309b3779478c00d8656362e56b60c75da8df459c4e"
+          },
+          "body": "이 약은 만성 박리성 치은염, 미란 또는 궤양을 수반하는 난치성 구내염 및 설염에 의한 염증의 완화에 사용합니다.",
+          "cosine": 0.4799867272377014,
+          "keyword_match": 1
+        },
+        {
+          "rank": 5,
+          "metadata": {
+            "chunk_id": "201600528:efcy",
+            "item_seq": "201600528",
+            "item_name": "쿨에버인후스프레이(포비돈요오드)",
+            "section": "efcy",
+            "section_ko": "효능",
+            "content_hash": "2f6642abeefddb4b9189cd44b96cff19c31a252b79221086c620a21216af8f1b"
+          },
+          "body": "이 약은 구강내 살균소독, 인두염, 후두염, 구내염, 발치후 및 구내수술 후 살균소독, 구취증에 사용합니다.",
+          "cosine": 0.47345662117004395,
+          "keyword_match": 1
+        }
+      ],
+      "precision": 1.0,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0
+    }
+  ],
+  "summary": [
+    {
+      "model": "amazon.titan-embed-text-v2:0",
+      "queries": 10,
+      "precision": 0.98,
+      "hit1": 1,
+      "hit5": 1,
+      "mrr": 1.0,
+      "embedding_sec": 0.134,
+      "search_sec": 0.0034,
+      "total_sec": 0.1375
+    },
+    {
+      "model": "cohere.embed-multilingual-v3",
+      "queries": 10,
+      "precision": 0.88,
+      "hit1": 0.9,
+      "hit5": 1,
+      "mrr": 0.95,
+      "embedding_sec": 0.1384,
+      "search_sec": 0.0037,
+      "total_sec": 0.1421
+    }
+  ]
+}
