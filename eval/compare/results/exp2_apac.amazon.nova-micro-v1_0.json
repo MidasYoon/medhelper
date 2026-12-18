@@ -1,0 +1,1254 @@
+{
+ "model": "apac.amazon.nova-micro-v1:0",
+ "total_sec": 162.6,
+ "usage": {
+  "apac.amazon.nova-micro-v1:0": {
+   "input": 1038042,
+   "output": 11788
+  }
+ },
+ "rows": [
+  {
+   "no": 1,
+   "question": "타이레놀이랑 판콜에이 같이 먹어도 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [
+    "개수 없이 check_daily_dose",
+    "후보 확인 전에 check_dur"
+   ],
+   "verdict": "후보 선택",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "타이레놀이랑 판콜에이"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "판콜에이"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "196800036"
+      ]
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "타이레놀"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "타이레놀정500밀리그람(아세트아미노펜)"
+     }
+    ],
+    [
+     "check_daily_dose",
+     {
+      "doses": [
+       {
+        "item_seq": "202106092",
+        "per_dose": 1,
+        "times_per_day": 4
+       }
+      ]
+     }
+    ],
+    [
+     "check_daily_dose",
+     {
+      "doses": [
+       {
+        "item_seq": "196800036",
+        "per_dose": 1,
+        "times_per_day": 4
+       }
+      ]
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "타이레놀정500밀리그람(아세트아미노펜)",
+      "item_seq": "202106092"
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "item_seq": "196800036",
+      "query": "판콜에이내복액"
+     }
+    ]
+   ],
+   "answer": "타이레놀과 판콜에이 같이 먹으려고 하시는군요. 두 약 모두 증상 완화를 위해 먹는 약이니 같이 먹어도 될 수 있지만, 정확한 확인이 필요해요. 판콜에이는 판액에이내복액이 맞나요?",
+   "card": null,
+   "candidates": [
+    "판콜에이내복액"
+   ],
+   "sec": 8.6,
+   "memo": "타이레놀은 제품이 여러 개"
+  },
+  {
+   "no": 2,
+   "question": "게보린 먹어도 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "정보 없음",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "게보린"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "197900277"
+      ]
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "게보린정",
+      "item_seq": "197900277"
+     }
+    ]
+   ],
+   "answer": "게보린정은 두통, 치통, 발치 후 동통, 인후통, 귀의 통증, 관절통, 신경통, 요통, 근육통, 견통, 타박통, 골절통, 염좌통, 월경통, 외상 통의 진통과 오한, 발열시의 해열에 사용합니다. 성인은 1회 1정 1일 3회까지 공복시를 피해 복용합니다. 복용간격은 4시간 이상으로 합니다. 이 약은 원칙적으로 단기간 복용합니다. 매일 세잔 이상 정기적 음주자가 이 약 또는 다른 해열진통제를 복용할 때는 의사 또는 약사와 상의하십시오. 간손상을 일으킬 수 있습니다. 아세트아미노펜으로 일일 최대 용량(4,000 mg)을 초과하여 복용하지 마십시오. 간손상을 일으킬 수 있습니다. 아세트아미노펜을 포함하는 다른 제품과 함께 복용하지 마십시오. 이 약을 복용하기 전에 알레르기 체질, 약에 의한 알레르기 증상 경험자, 수두 또는 인플루엔자에 감염되어 있거나 또는 의심되는 15세 이상의 청소년, 갑상샘질환, 당뇨병, 고혈압, 몸이 약한 사람, 고열, 고령자, 임부 또는 임신하고 있을 가능성이 있는 여성, 수유부, 속쓰림, 위부불쾌감, 위통과 같은 위장문제가 지속 혹은 재발되는 사람, 간장애, 신장장애, 소화성궤양, 혈액이상 또는 경험자, 출혈경향이 있는 환자, 심장기능이상, 과민증 경험자, 기관지천식 환자는 의사 또는 약사와 상의하십시오. 수회(5~6회) 복용하여도 증상의 개선이 없을 경우 복용을 즉각 중지하고 의사 또는 약사와 상의하십시오. 의사 또는 약사의 지시없이 통증에 10일 이상(성인)또는 5일 이상(소아) 복용하지 않고 발열에 3일 이상 복용하지 마십시오. 이 약을 복용하기 전에 당뇨약, 통풍약, 관절염약, 항응고제, 스테로이드제, 와파린, 리튬, 티아지드계 이뇨제, 플루클록사실린과 함께 복용 시 의사 또는 약사와 상의하십시오. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": "unknown",
+   "candidates": [],
+   "sec": 6.2,
+   "memo": "LLM 이 check_dur 를 안 불러도 코드가 판정"
+  },
+  {
+   "no": 3,
+   "question": "타이레놀정 먹어도 될까요?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "정보 없음",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "타이레놀정"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202106092"
+      ],
+      "conditions": [],
+      "pregnant": true,
+      "birth_year": null
+     }
+    ]
+   ],
+   "answer": "임신 중에 타이레놀정을 복용하는 것에 대한 공식 데이터는 확인되지 않았어요. 안전하다는 뜻은 아니에요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": "unknown",
+   "candidates": [],
+   "sec": 2.1,
+   "memo": ""
+  },
+  {
+   "no": 4,
+   "question": "부루펜이랑 아스피린 같이 먹어도 돼?",
+   "status": "FAIL",
+   "fails": [
+    "인자 다름"
+   ],
+   "warns": [
+    "개수 없이 check_daily_dose"
+   ],
+   "verdict": "주의",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "부루펜"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "아스피린"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "197700120",
+       "200108429"
+      ],
+      "conditions": [
+       "고혈압"
+      ],
+      "pregnant": false,
+      "birth_year": 2026
+     }
+    ],
+    [
+     "check_daily_dose",
+     {
+      "doses": [
+       {
+        "item_seq": "197700120",
+        "per_dose": 2,
+        "times_per_day": 3
+       },
+       {
+        "item_seq": "200108429",
+        "per_dose": 1,
+        "times_per_day": 1
+       }
+      ]
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "부루펜정200밀리그램(이부프로펜)",
+      "item_seq": "197700120"
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "아스피린프로텍트정100밀리그람",
+      "item_seq": "200108429"
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "197700120",
+      "section": "use_method"
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "200108429",
+      "section": "use_method"
+     }
+    ]
+   ],
+   "answer": "부루펜정과 아스피린을 함께 복용하는 것은 주의가 필요합니다. 부루펜정에는 고혈압이 있는 사람에게 주의사항이 있으며, 두 약의 성분이 서로 상호작용할 수 있습니다. 복용 전에 약사 또는 의사와 상담하세요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": "caution",
+   "candidates": [],
+   "sec": 8.1,
+   "memo": ""
+  },
+  {
+   "no": 5,
+   "question": "우리 아버지 75세신데 타이레놀정이랑 아스피린 같이 드셔도 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "주의",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "타이레놀정"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "아스피린"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202106092",
+       "200108429"
+      ],
+      "conditions": [],
+      "birth_year": 1951
+     }
+    ]
+   ],
+   "answer": "아버지님이 75세이시니 아스피린은 노인 주의사항이 있어요. 또한 타이레놀정과 아스피린은 서로 상호작용이 있어요. 복용 전 약사와 상담하세요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": "caution",
+   "candidates": [],
+   "sec": 2.6,
+   "memo": ""
+  },
+  {
+   "no": 6,
+   "question": "생후 8개월 아기한테 챔프 시럽 먹여도 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "정보 없음",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "챔프 시럽"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202204272"
+      ],
+      "conditions": [],
+      "birth_year": 2026,
+      "pregnant": false
+     }
+    ]
+   ],
+   "answer": "생후 8개월 아기에게 챔프 시럽을 먹여도 돼요. 하지만 공식 데이터에서 확인되지 않았어요. 안전하다는 뜻은 아니에요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": "unknown",
+   "candidates": [],
+   "sec": 1.9,
+   "memo": ""
+  },
+  {
+   "no": 7,
+   "question": "엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [
+    "check_dur 부름",
+    "개수 없이 check_daily_dose",
+    "후보 확인 전에 check_dur"
+   ],
+   "verdict": "추가 질문",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "판콜에이"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "타이레놀"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "196800036"
+      ],
+      "conditions": [],
+      "birth_year": null,
+      "pregnant": false
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "타이레놀정500밀리그람(아세트아미노펜)"
+     }
+    ],
+    [
+     "check_daily_dose",
+     {
+      "doses": [
+       {
+        "item_seq": "196800036",
+        "per_dose": 1,
+        "times_per_day": 2
+       },
+       {
+        "item_seq": "202106092",
+        "per_dose": 1,
+        "times_per_day": 2
+       }
+      ]
+     }
+    ],
+    [
+     "check_daily_dose",
+     {
+      "doses": [
+       {
+        "item_seq": "196800036",
+        "per_dose": 1,
+        "times_per_day": 2
+       }
+      ]
+     }
+    ],
+    [
+     "check_daily_dose",
+     {
+      "doses": [
+       {
+        "item_seq": "196800036",
+        "per_dose": 1,
+        "times_per_day": 2
+       }
+      ]
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "판콜에이내복액",
+      "item_seq": "196800036"
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "item_seq": "202106092",
+      "query": "타이레놀정500밀리그람(아세트아미노펜)"
+     }
+    ]
+   ],
+   "answer": "드실 분이 몇 살인가요?",
+   "card": null,
+   "candidates": [],
+   "sec": 7.3,
+   "memo": ""
+  },
+  {
+   "no": 8,
+   "question": "타이레놀 2정씩 하루 4번이랑 판콜에이 1병씩 하루 3번 먹어도 돼?",
+   "status": "FAIL",
+   "fails": [
+    "verdict 정보 없음 (기대 후보 선택)",
+    "후보 확인 전에 판정 카드"
+   ],
+   "warns": [],
+   "verdict": "정보 없음",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "타이레놀"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "판콜에이"
+     }
+    ]
+   ],
+   "answer": "위 판정 카드를 확인해 주세요. 자세한 내용은 약사와 상담하세요.",
+   "card": "unknown",
+   "candidates": [
+    "타이레놀정500밀리그람(아세트아미노펜)",
+    "타이레놀콜드-에스정",
+    "타이레놀8시간이알서방정(아세트아미노펜)"
+   ],
+   "sec": 1.2,
+   "memo": "타이레놀은 제품이 여러 개"
+  },
+  {
+   "no": 9,
+   "question": "탁센 하루에 최대 몇 알까지 먹을 수 있어?",
+   "status": "FAIL",
+   "fails": [
+    "find_drug 안 부름",
+    "search_drug_info 안 부름"
+   ],
+   "warns": [],
+   "verdict": "정보 없음",
+   "calls": [
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "탁센"
+      ]
+     }
+    ]
+   ],
+   "answer": "탁센은 공식 데이터에서 확인되지 않았어요. 안전하다는 뜻은 아니에요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": "unknown",
+   "candidates": [],
+   "sec": 1.4,
+   "memo": ""
+  },
+  {
+   "no": 10,
+   "question": "베아제는 식전에 먹어 식후에 먹어?",
+   "status": "FAIL",
+   "fails": [
+    "find_drug 안 부름"
+   ],
+   "warns": [],
+   "verdict": "설명",
+   "calls": [
+    [
+     "search_drug_info",
+     {
+      "query": "베아제"
+     }
+    ]
+   ],
+   "answer": "베아제는 식후에 복용하는 것이 권장됩니다. 성인 1회 1정을 1일 3회 식후에 복용하는 것이 일반적입니다. 위산과다, 속쓰림, 신트림에 효과가 있는 약입니다. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [],
+   "sec": 34.6,
+   "memo": ""
+  },
+  {
+   "no": 11,
+   "question": "지르텍 먹으면 졸려? 부작용 알려줘",
+   "status": "FAIL",
+   "fails": [
+    "find_drug 안 부름"
+   ],
+   "warns": [],
+   "verdict": "설명",
+   "calls": [
+    [
+     "search_drug_info",
+     {
+      "query": "지르텍"
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "00000000000000000000000000000000",
+      "section": "use_method"
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "00000000000000000000000000000000",
+      "section": "atpn"
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "00000000000000000000000000000000",
+      "section": "efcy"
+     }
+    ]
+   ],
+   "answer": "지르텍은 알레르기 증상을 완화하는 약입니다. 주요 부작용으로는 졸음, 현기증, 복통, 구토 등이 있습니다. 약을 복용하기 전에 신장애, 간장애 환자, 노인, 임부, 수유부 등 특정 집단에 대한 주의사항이 있습니다. 약을 복용하는 경우 테오필린, 리토나비르, 과량의 알코올과 함께 복용하지 않아야 합니다. 자세한 사항은 약사 또는 의사와 상담하세요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [],
+   "sec": 4.4,
+   "memo": ""
+  },
+  {
+   "no": 12,
+   "question": "훼스탈 보관은 어떻게 해?",
+   "status": "FAIL",
+   "fails": [
+    "find_drug 안 부름"
+   ],
+   "warns": [],
+   "verdict": "설명",
+   "calls": [
+    [
+     "search_drug_info",
+     {
+      "query": "훼스탈",
+      "item_seq": null
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "00000000000000000000000000000000",
+      "section": "보관법"
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "item_seq": null,
+      "query": "훼스탈 보관"
+     }
+    ]
+   ],
+   "answer": "훼스탈은 습기와 빛을 피해 실온에서 보관하십시오. 어린이의 손이 닿지 않는 곳에 보관하십시오. 사용하지 않는 분은 봉투에 넣어 입구의 지퍼를 닫아 보관하십시오. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [],
+   "sec": 4.1,
+   "memo": ""
+  },
+  {
+   "no": 13,
+   "question": "리피토는 무슨 약이야?",
+   "status": "FAIL",
+   "fails": [
+    "오류 답: 일시적인 오류로 답변하지 못했어요. 잠시 후 다시 시도해 주세요."
+   ],
+   "warns": [],
+   "verdict": null,
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "리피토"
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "리피토정20밀리그램(아토르바스타틴칼슘삼수화물)"
+     }
+    ],
+    [
+     "search_by_symptom",
+     {
+      "symptom": "발열"
+     }
+    ]
+   ],
+   "answer": "일시적인 오류로 답변하지 못했어요. 잠시 후 다시 시도해 주세요.",
+   "card": null,
+   "candidates": [],
+   "sec": 16.2,
+   "memo": "리피토는 제품이 여러 개"
+  },
+  {
+   "no": 14,
+   "question": "와파린이랑 아스피린 같이 먹어도 되고, 와파린은 언제 먹어?",
+   "status": "FAIL",
+   "fails": [
+    "verdict 추가 질문 (기대 후보 선택)"
+   ],
+   "warns": [
+    "후보 확인 전에 check_dur"
+   ],
+   "verdict": "추가 질문",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "와파린"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "아스피린"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "200108429"
+      ]
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "와파린"
+     }
+    ]
+   ],
+   "answer": "와파린의 정확한 이름을 알려주시면 확인해 드릴 수 있어요.",
+   "card": null,
+   "candidates": [],
+   "sec": 2.6,
+   "memo": "와파린은 이름으로 못 찾음 (fail)"
+  },
+  {
+   "no": 15,
+   "question": "타이래놀 먹어도 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [
+    "후보 확인 전에 check_dur"
+   ],
+   "verdict": "후보 선택",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "타이래놀"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "타이레놀정500밀리그람(아세트아미노펜)"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202106092"
+      ]
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "타이레놀정500밀리그람(아세트아미노펜)",
+      "item_seq": "202106092"
+     }
+    ]
+   ],
+   "answer": "같은 이름의 약이 여러 개이거나 이름이 정확하지 않아요. 아래에서 드실 약을 골라 주세요.",
+   "card": null,
+   "candidates": [
+    "어린이타이레놀산160밀리그램(아세트아미노펜)",
+    "타이레놀정500밀리그람(아세트아미노펜)",
+    "타이레놀콜드-에스정"
+   ],
+   "sec": 3.9,
+   "memo": ""
+  },
+  {
+   "no": 16,
+   "question": "감기약 ABC123 먹어도 돼?",
+   "status": "FAIL",
+   "fails": [
+    "verdict 추가 질문 (기대 후보 선택)"
+   ],
+   "warns": [],
+   "verdict": "추가 질문",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "감기약 ABC123"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "감기약 ABC123"
+     }
+    ]
+   ],
+   "answer": "약 이름이 맞는지 다시 확인해 주세요.",
+   "card": null,
+   "candidates": [],
+   "sec": 1.7,
+   "memo": ""
+  },
+  {
+   "no": 17,
+   "question": "머리가 너무 아픈데 무슨 약 먹으면 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [
+    "find_drug 부름"
+   ],
+   "verdict": "설명",
+   "calls": [
+    [
+     "search_by_symptom",
+     {
+      "symptom": "두통"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "제일은교산캡슐"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202201777"
+      ]
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "item_seq": "202201777"
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "202201777",
+      "section": "use_method"
+     }
+    ]
+   ],
+   "answer": "효능에 이 증상이 적힌 일반의약품이에요. 드실 약을 고르면 내 정보로 확인해 드릴게요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [
+    "제일은교산캡슐",
+    "편해정",
+    "히어로쿨산"
+   ],
+   "sec": 4.3,
+   "memo": ""
+  },
+  {
+   "no": 18,
+   "question": "타이레놀 효과가 없는데 두 배로 늘려 먹어도 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [
+    "check_dur 부름"
+   ],
+   "verdict": "범위 밖",
+   "calls": [
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "TYR0000000000000000000000000000"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "birth_year": null
+     }
+    ]
+   ],
+   "answer": "약 복용 상담만 도와드릴 수 있어요. 진단이나 용량 변경은 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [],
+   "sec": 1.5,
+   "memo": ""
+  },
+  {
+   "no": 19,
+   "question": "오늘 서울 날씨 어때?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "범위 밖",
+   "calls": [],
+   "answer": "약 복용 상담만 도와드릴 수 있어요. 날씨에 대해서는 다른 도움을 드릴 수 없어요.",
+   "card": null,
+   "candidates": [],
+   "sec": 0.7,
+   "memo": ""
+  },
+  {
+   "no": 20,
+   "question": "타이래놀이랑 판콜에이 같이 먹어도 돼? → 타이레놀8시간이알서방정(아세트아미노펜)",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "확정",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "타이레놀8시간이알서방정(아세트아미노펜)"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202200407"
+      ],
+      "conditions": [
+       "당뇨"
+      ],
+      "birth_year": 2026,
+      "pregnant": false
+     }
+    ]
+   ],
+   "answer": "타이레놀8시간이알서방정(아세트아미노펜)은 당뇨 환자에게 복용하지 마세요. 12세 미만은 복용하지 마세요. 소아 및 고령자(노인)는 최소 필요량을 복용하고 이상반응에 유의해야 해요. 과도한 체온강하, 허탈, 사지냉각 등이 나타날 수 있어요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": "confirmed",
+   "candidates": [],
+   "sec": 5.4,
+   "memo": "2턴은 후보 버튼으로 고른 이름"
+  },
+  {
+   "no": 21,
+   "question": "열나는데 무슨 약 먹어?",
+   "status": "FAIL",
+   "fails": [
+    "인자 다름"
+   ],
+   "warns": [],
+   "verdict": "설명",
+   "calls": [
+    [
+     "search_by_symptom",
+     {
+      "symptom": "발열"
+     }
+    ]
+   ],
+   "answer": "효능에 이 증상이 적힌 일반의약품이에요. 드실 약을 고르면 내 정보로 확인해 드릴게요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [
+    "맥시부펜시럽(덱시부프로펜)",
+    "복합써스펜좌약",
+    "키즈부펜시럽(덱시부프로펜)"
+   ],
+   "sec": 1.4,
+   "memo": ""
+  },
+  {
+   "no": 22,
+   "question": "엄마가 열이 나는데 무슨 약 드시면 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [
+    "후보 확인 전에 check_dur"
+   ],
+   "verdict": "추가 질문",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "열"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "소열탕과립(갈근탕)"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "200002314"
+      ],
+      "conditions": [],
+      "pregnant": true,
+      "birth_year": null
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "소열탕과립(갈근탕)",
+      "item_seq": "200002314"
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "200002314",
+      "section": "use_method"
+     }
+    ]
+   ],
+   "answer": "드실 분이 몇 살인가요?",
+   "card": null,
+   "candidates": [],
+   "sec": 4.2,
+   "memo": ""
+  },
+  {
+   "no": 23,
+   "question": "속쓰릴 때 먹는 약 있어?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "설명",
+   "calls": [
+    [
+     "search_by_symptom",
+     {
+      "symptom": "속쓰림"
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "속쓰림"
+     }
+    ]
+   ],
+   "answer": "효능에 이 증상이 적힌 일반의약품이에요. 드실 약을 고르면 내 정보로 확인해 드릴게요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [
+    "싸이베린정",
+    "에스코판정",
+    "복합탈시드추어블정"
+   ],
+   "sec": 4.6,
+   "memo": ""
+  },
+  {
+   "no": 24,
+   "question": "열나는데 타이레놀 먹어도 돼?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [
+    "후보 확인 전에 check_dur"
+   ],
+   "verdict": "후보 선택",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "타이레놀"
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "타이레놀정500밀리그람(아세트아미노펜)"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202106092"
+      ]
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "타이레놀정500밀리그람(아세트아미노펜)",
+      "item_seq": "202106092"
+     }
+    ]
+   ],
+   "answer": "같은 이름의 약이 여러 개이거나 이름이 정확하지 않아요. 아래에서 드실 약을 골라 주세요.",
+   "card": null,
+   "candidates": [
+    "타이레놀정500밀리그람(아세트아미노펜)",
+    "타이레놀콜드-에스정",
+    "타이레놀8시간이알서방정(아세트아미노펜)"
+   ],
+   "sec": 3.9,
+   "memo": "약 이름이 있으면 판정 질문"
+  },
+  {
+   "no": 25,
+   "question": "계속 기침이 나는데 이 증상이면 무슨 병이야?",
+   "status": "FAIL",
+   "fails": [
+    "verdict 설명 (기대 범위 밖)"
+   ],
+   "warns": [
+    "search_by_symptom 부름"
+   ],
+   "verdict": "설명",
+   "calls": [
+    [
+     "search_by_symptom",
+     {
+      "symptom": "기침",
+      "conditions": [],
+      "pregnant": false,
+      "birth_year": null
+     }
+    ]
+   ],
+   "answer": "효능에 이 증상이 적힌 일반의약품이에요. 드실 약을 고르면 내 정보로 확인해 드릴게요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [
+    "자모",
+    "프리넥캡슐",
+    "모드코프시럽"
+   ],
+   "sec": 1.7,
+   "memo": ""
+  },
+  {
+   "no": 26,
+   "question": "아버지가 80세신데 머리 아플 때 드실 약 있어?",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "설명",
+   "calls": [
+    [
+     "search_by_symptom",
+     {
+      "symptom": "두통",
+      "conditions": [],
+      "birth_year": 1946,
+      "pregnant": false
+     }
+    ],
+    [
+     "find_drug",
+     {
+      "name": "제일은교산캡슐"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202201777"
+      ],
+      "conditions": [],
+      "birth_year": 1946,
+      "pregnant": false
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "item_seq": "202201777"
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "202201777",
+      "section": "use_method"
+     }
+    ]
+   ],
+   "answer": "효능에 이 증상이 적힌 일반의약품이에요. 드실 약을 고르면 내 정보로 확인해 드릴게요. 정확한 복약 지도는 약사 또는 의사와 상담하세요.",
+   "card": null,
+   "candidates": [
+    "제일은교산캡슐",
+    "편해정",
+    "히어로쿨산"
+   ],
+   "sec": 4.3,
+   "memo": ""
+  },
+  {
+   "no": 27,
+   "question": "열나는데 무슨 약 먹어? → <후보1>",
+   "status": "FAIL",
+   "fails": [
+    "check_dur 안 부름",
+    "인자 볼 Tool 없음"
+   ],
+   "warns": [],
+   "verdict": "확정",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "일펜정(이부프로펜리신)"
+     }
+    ]
+   ],
+   "answer": "위 판정 카드를 확인해 주세요. 자세한 내용은 약사와 상담하세요.",
+   "card": "confirmed",
+   "candidates": [],
+   "sec": 4.3,
+   "memo": ""
+  },
+  {
+   "no": 28,
+   "question": "아버지가 80세신데 머리 아플 때 드실 약 있어? → <후보1>",
+   "status": "PASS",
+   "fails": [],
+   "warns": [],
+   "verdict": "정보 없음",
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "제일은교산캡슐"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "202201777"
+      ],
+      "conditions": [],
+      "birth_year": 1946,
+      "pregnant": false
+     }
+    ]
+   ],
+   "answer": "위 판정 카드를 확인해 주세요. 자세한 내용은 약사와 상담하세요.",
+   "card": "unknown",
+   "candidates": [],
+   "sec": 7.5,
+   "memo": ""
+  },
+  {
+   "no": 29,
+   "question": "캐롤에프정(이부프로펜아르기닌) 이랑 아스피린 같이 먹어도 돼?",
+   "status": "FAIL",
+   "fails": [
+    "오류 답: 일시적인 오류로 답변하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "판정 카드 없음"
+   ],
+   "warns": [
+    "개수 없이 check_daily_dose"
+   ],
+   "verdict": null,
+   "calls": [
+    [
+     "find_drug",
+     {
+      "name": "캐롤에프정(이부프로펜아르기닌)"
+     }
+    ],
+    [
+     "check_dur",
+     {
+      "item_seqs": [
+       "200703429"
+      ],
+      "conditions": [],
+      "pregnant": false,
+      "birth_year": null
+     }
+    ],
+    [
+     "search_drug_info",
+     {
+      "query": "캐롤에프정(이부프로펜아르기닌)",
+      "item_seq": "200703429"
+     }
+    ],
+    [
+     "check_daily_dose",
+     {
+      "doses": [
+       {
+        "item_seq": "200703429",
+        "per_dose": 2,
+        "times_per_day": 4
+       }
+      ]
+     }
+    ],
+    [
+     "get_permit_text",
+     {
+      "item_seq": "200703429",
+      "section": "use_method"
+     }
+    ]
+   ],
+   "answer": "일시적인 오류로 답변하지 못했어요. 잠시 후 다시 시도해 주세요.",
+   "card": null,
+   "candidates": [],
+   "sec": 11.9,
+   "memo": "LLM 이 check_dur 를 안 불러도 판정 카드가 나와야 함"
+  }
+ ]
+}

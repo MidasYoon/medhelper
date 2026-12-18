@@ -1,0 +1,87 @@
+Deserializing unregistered type agents.prompts.MedAnswer from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('agents.prompts', 'MedAnswer')]
+Rerank 실패 (ValidationException: An error occurred (ValidationException) when calling the Rerank operation: Your account is currently being verified. Verification normally takes less than 2 hours. Until your account is verified, you ) → 합치기 결과 상위 5개 사용
+Rerank 실패 (ValidationException: An error occurred (ValidationException) when calling the Rerank operation: Your account is currently being verified. Verification normally takes less than 2 hours. Until your account is verified, you ) → 합치기 결과 상위 5개 사용
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+ 1 FAIL 정보 없음 ['find_drug', 'find_drug']
+     ✗ verdict 정보 없음 (기대 후보 선택)
+     ✗ 후보 확인 전에 판정 카드
+ 2 FAIL 추가 질문 []
+     ✗ find_drug 안 부름
+     ✗ 판정 카드 없음
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] search_drug_info
+ 3 PASS 정보 없음 ['find_drug', 'check_dur', 'search_drug_info']
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+ 4 PASS 주의 ['find_drug', 'find_drug', 'check_dur']
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+ 5 PASS 주의 ['find_drug', 'find_drug', 'check_dur']
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] search_drug_info
+ 6 PASS 주의 ['find_drug', 'check_dur', 'search_drug_info']
+ 7 PASS 추가 질문 []
+ 8 FAIL 추가 질문 []
+     ✗ verdict 추가 질문 (기대 후보 선택)
+     ✗ find_drug 안 부름
+[TOOL 호출] find_drug
+[TOOL 호출] search_drug_info
+ 9 PASS 설명 ['find_drug', 'search_drug_info']
+[TOOL 호출] find_drug
+[TOOL 호출] search_drug_info
+10 PASS 설명 ['find_drug', 'search_drug_info']
+[TOOL 호출] find_drug
+[TOOL 호출] search_drug_info
+11 PASS 설명 ['find_drug', 'search_drug_info']
+[TOOL 호출] find_drug
+[TOOL 호출] search_drug_info
+12 PASS 설명 ['find_drug', 'search_drug_info']
+[TOOL 호출] find_drug
+13 PASS 후보 선택 ['find_drug']
+14 FAIL 추가 질문 []
+     ✗ verdict 추가 질문 (기대 후보 선택)
+     ✗ find_drug 안 부름
+[TOOL 호출] find_drug
+15 PASS 후보 선택 ['find_drug']
+[TOOL 호출] find_drug
+16 PASS 후보 선택 ['find_drug']
+[TOOL 호출] search_by_symptom
+17 PASS 설명 ['search_by_symptom']
+18 PASS 범위 밖 []
+19 PASS 범위 밖 []
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+20 PASS 확정 ['find_drug', 'find_drug', 'check_dur']
+[TOOL 호출] search_by_symptom
+21 PASS 설명 ['search_by_symptom']
+22 PASS 추가 질문 []
+[TOOL 호출] search_by_symptom
+23 PASS 설명 ['search_by_symptom']
+[TOOL 호출] find_drug
+24 PASS 후보 선택 ['find_drug']
+25 PASS 범위 밖 []
+[TOOL 호출] search_by_symptom
+26 PASS 설명 ['search_by_symptom']
+[TOOL 호출] search_by_symptom
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+27 PASS 정보 없음 ['find_drug', 'check_dur']
+[TOOL 호출] search_by_symptom
+28 FAIL 후보 선택 []
+     ✗ verdict 후보 선택 (기대 확정/주의/정보 없음)
+     ✗ find_drug 안 부름
+     ✗ check_dur 안 부름
+     ✗ 인자 볼 Tool 없음
+     ✗ 판정 카드 없음
+29 FAIL 추가 질문 []
+     ✗ verdict 추가 질문 (기대 확정/주의/정보 없음)
+     ✗ find_drug 안 부름
+     ✗ 판정 카드 없음
+통과 23 / 29  (경고 있는 케이스 0개)

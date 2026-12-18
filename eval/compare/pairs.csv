@@ -1,0 +1,41 @@
+﻿pair_id,label,a_seq,a_name,a_ingr,a_otc,b_seq,b_name,b_ingr,b_otc,dur_ingredient
+c01,1,201210745,스코나졸정(이트라코나졸),Itraconazole,전문의약품,201801018,휴티카정90밀리그램(티카그렐러),Ticagrelor,전문의약품,이트라코나졸+티카그렐러
+c02,1,201508378,트루윈정4밀리그램(실로도신),Silodosin,전문의약품,202302166,"팍스로비드정(니르마트렐비르, 리토나비르)",Nirmatrelvir/Ritonavir,전문의약품,실로도신+리토나비르
+c03,1,200302268,케토코즈정(케토코나졸)(수출용),Ketoconazole/Ketoconazole,전문의약품,199701294,로바콜정(로바스타틴)(수출용),Lovastatin,전문의약품,케토코나졸+로바스타틴
+c04,1,200802188,알모그란정(알모트립탄말산염),Almotriptan Malate,전문의약품,202401652,마이그란정25밀리그램(수마트립탄숙신산염),Sumatriptan Succinate,전문의약품,알모트립탄+수마트립탄
+c05,1,202401156,삼진드론정(드로네다론염산염),Dronedarone Hydrochloride,전문의약품,201805354,클로시드정250밀리그램(클래리트로마이신),Clarithromycin,전문의약품,드로네다론+클래리트로마이신
+c06,1,200101767,칼시올연질캡슐(칼시트리올)(수출명:본카올연질캡슐)(수출용),Calcitriol,전문의약품,202301717,칼디올연질캡슐20마이크로그램(칼시페디올)(수출용),Calcifediol,전문의약품,칼시트리올+칼시페디올
+c07,1,198700673,명인할로페리돌주사,Haloperidol,전문의약품,198500622,명인페르페나진정4밀리그램,Perphenazine,전문의약품,할로페리돌+페르페나진
+c08,1,201106062,삼스카정15밀리그램(톨밥탄분무건조분말),Tolvaptan Spray Dry Powder,전문의약품,201901746,클래정500mg(클래리트로마이신),Clarithromycin,전문의약품,톨밥탄+클래리트로마이신
+c09,1,201309741,자이데나정75밀리그램(유데나필),Udenafil,전문의약품,201501366,하나롱정20밀리그램(타다라필),Tadalafil,전문의약품,유데나필+타다라필
+c10,1,201605531,젠보야정,Cobicistat Silicone Dioxide/Elvitegravir Micronized/Emtricitabine/Tenofovir Alafenamide HemiFumarate,전문의약품,199000983,카마제핀씨알정200밀리그램(카르바마제핀),Carbamazepine,전문의약품,엠트리시타빈+카르바마제핀 / 코비시스타트+카르바마제핀
+c11,1,199602669,크래밍정(수출명:MigralTab.),Anhydrous Caffeine/Ergotamine Tartrate,전문의약품,202302313,수벡스정,Naproxen Sodium/Sumatriptan Succinate,전문의약품,에르고타민+수마트립탄
+c12,1,198701132,피케이멜즈정(아만타딘황산염),Amantadine Sulfate,전문의약품,199600631,페로친주(페르페나진염산염)(수출용),Perphenazine Hydrochloride,전문의약품,아만타딘+페르페나진
+c13,1,202502900,클린톡톡비나잘스프레이,Chlorpheniramine Maleate/Oxymetazoline Hydrochloride,일반의약품,198900902,그로민캡슐25밀리그램(클로미프라민염산염),Clomipramine Hydrochloride,전문의약품,옥시메타졸린+클로미프라민
+c14,1,201406190,크리아신정250mg(클래리트로마이신),Clarithromycin,전문의약품,198500620,명인피모짓정1밀리그램(수출용),Pimozide,전문의약품,클래리트로마이신+피모짓
+c15,1,201200677,에듀란트정25밀리그램(릴피비린염산염),Rilpivirine Hydrochloride,전문의약품,201500211,라베맥스정20밀리그램(라베프라졸나트륨),Rabeprazole Sodium,전문의약품,릴피비린+라베프라졸
+c16,1,199600830,그린큐액(돔페리돈),Domperidone,일반의약품,198500618,명인할로페리돌정1.5밀리그램,Haloperidol,전문의약품,돔페리돈+할로페리돌
+c17,1,201309931,대화이트라코나졸정,Itraconazole,전문의약품,200001929,부광미졸렌정10밀리그램(미졸라스틴),Mizolastine,전문의약품,이트라코나졸+미졸라스틴
+c18,1,199702174,칼리본연질캡슐(칼시트리올)(수출용),Calcitriol,전문의약품,202008213,젬시톨주(파리칼시톨),Paricalcitol,전문의약품,칼시트리올+파리칼시톨
+c19,1,201600889,아디녹스캡슐,Aspirin/Dipyridamole,전문의약품,201306447,메토젝트주50mg/mL(메토트렉세이트),Methotrexate,전문의약품,디피리다몰+메토트렉세이트 / 아스피린+메토트렉세이트
+c20,1,198500619,명인피모짓정4밀리그램,Pimozide,전문의약품,198200325,환인이미프라민염산염정25밀리그램,Imipramine Hydrochloride,전문의약품,피모짓+이미프라민
+s01,0,200302268,케토코즈정(케토코나졸)(수출용),Ketoconazole/Ketoconazole,전문의약품,202008213,젬시톨주(파리칼시톨),Paricalcitol,전문의약품,
+s02,0,198500622,명인페르페나진정4밀리그램,Perphenazine,전문의약품,201306447,메토젝트주50mg/mL(메토트렉세이트),Methotrexate,전문의약품,
+s03,0,198500622,명인페르페나진정4밀리그램,Perphenazine,전문의약품,201106062,삼스카정15밀리그램(톨밥탄분무건조분말),Tolvaptan Spray Dry Powder,전문의약품,
+s04,0,202302313,수벡스정,Naproxen Sodium/Sumatriptan Succinate,전문의약품,201805354,클로시드정250밀리그램(클래리트로마이신),Clarithromycin,전문의약품,
+s05,0,201501366,하나롱정20밀리그램(타다라필),Tadalafil,전문의약품,201805354,클로시드정250밀리그램(클래리트로마이신),Clarithromycin,전문의약품,
+s06,0,202401156,삼진드론정(드로네다론염산염),Dronedarone Hydrochloride,전문의약품,199702174,칼리본연질캡슐(칼시트리올)(수출용),Calcitriol,전문의약품,
+s07,0,201309741,자이데나정75밀리그램(유데나필),Udenafil,전문의약품,202301717,칼디올연질캡슐20마이크로그램(칼시페디올)(수출용),Calcifediol,전문의약품,
+s08,0,202401652,마이그란정25밀리그램(수마트립탄숙신산염),Sumatriptan Succinate,전문의약품,201801018,휴티카정90밀리그램(티카그렐러),Ticagrelor,전문의약품,
+s09,0,198701132,피케이멜즈정(아만타딘황산염),Amantadine Sulfate,전문의약품,201901746,클래정500mg(클래리트로마이신),Clarithromycin,전문의약품,
+s10,0,201306447,메토젝트주50mg/mL(메토트렉세이트),Methotrexate,전문의약품,199602669,크래밍정(수출명:MigralTab.),Anhydrous Caffeine/Ergotamine Tartrate,전문의약품,
+s11,0,201801018,휴티카정90밀리그램(티카그렐러),Ticagrelor,전문의약품,202301717,칼디올연질캡슐20마이크로그램(칼시페디올)(수출용),Calcifediol,전문의약품,
+s12,0,201309741,자이데나정75밀리그램(유데나필),Udenafil,전문의약품,202302166,"팍스로비드정(니르마트렐비르, 리토나비르)",Nirmatrelvir/Ritonavir,전문의약품,
+s13,0,200001929,부광미졸렌정10밀리그램(미졸라스틴),Mizolastine,전문의약품,202401652,마이그란정25밀리그램(수마트립탄숙신산염),Sumatriptan Succinate,전문의약품,
+s14,0,201200677,에듀란트정25밀리그램(릴피비린염산염),Rilpivirine Hydrochloride,전문의약품,199600631,페로친주(페르페나진염산염)(수출용),Perphenazine Hydrochloride,전문의약품,
+s15,0,201309931,대화이트라코나졸정,Itraconazole,전문의약품,201306447,메토젝트주50mg/mL(메토트렉세이트),Methotrexate,전문의약품,
+s16,0,200802188,알모그란정(알모트립탄말산염),Almotriptan Malate,전문의약품,201200677,에듀란트정25밀리그램(릴피비린염산염),Rilpivirine Hydrochloride,전문의약품,
+s17,0,198200325,환인이미프라민염산염정25밀리그램,Imipramine Hydrochloride,전문의약품,201508378,트루윈정4밀리그램(실로도신),Silodosin,전문의약품,
+s18,0,200001929,부광미졸렌정10밀리그램(미졸라스틴),Mizolastine,전문의약품,199000983,카마제핀씨알정200밀리그램(카르바마제핀),Carbamazepine,전문의약품,
+s19,0,201500211,라베맥스정20밀리그램(라베프라졸나트륨),Rabeprazole Sodium,전문의약품,201801018,휴티카정90밀리그램(티카그렐러),Ticagrelor,전문의약품,
+s20,0,198900902,그로민캡슐25밀리그램(클로미프라민염산염),Clomipramine Hydrochloride,전문의약품,198500620,명인피모짓정1밀리그램(수출용),Pimozide,전문의약품,

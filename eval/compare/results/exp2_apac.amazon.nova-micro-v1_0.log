@@ -1,0 +1,170 @@
+Rerank 실패 (ValidationException: An error occurred (ValidationException) when calling the Rerank operation: Your account is currently being verified. Verification normally takes less than 2 hours. Until your account is verified, you ) → 합치기 결과 상위 5개 사용
+Rerank 실패 (ValidationException: An error occurred (ValidationException) when calling the Rerank operation: Your account is currently being verified. Verification normally takes less than 2 hours. Until your account is verified, you ) → 합치기 결과 상위 5개 사용
+Deserializing unregistered type agents.prompts.MedAnswer from checkpoint. This will be blocked in a future version. Set LANGGRAPH_STRICT_MSGPACK=true to block now, or add to allowed_msgpack_modules to allow explicitly: [('agents.prompts', 'MedAnswer')]
+Rerank 실패 (ValidationException: An error occurred (ValidationException) when calling the Rerank operation: Your account is currently being verified. Verification normally takes less than 2 hours. Until your account is verified, you ) → 합치기 결과 상위 5개 사용
+Rerank 실패 (ValidationException: An error occurred (ValidationException) when calling the Rerank operation: Your account is currently being verified. Verification normally takes less than 2 hours. Until your account is verified, you ) → 합치기 결과 상위 10개 사용
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_daily_dose
+[TOOL 호출] check_daily_dose
+[TOOL 호출] search_drug_info
+[TOOL 호출] search_drug_info
+ 1 PASS 후보 선택 ['find_drug', 'find_drug', 'check_dur', 'find_drug', 'find_drug', 'check_daily_dose', 'check_daily_dose', 'search_drug_info', 'search_drug_info']
+     △ 개수 없이 check_daily_dose
+     △ 후보 확인 전에 check_dur
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] search_drug_info
+ 2 PASS 정보 없음 ['find_drug', 'check_dur', 'search_drug_info']
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+ 3 PASS 정보 없음 ['find_drug', 'check_dur']
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] check_daily_dose
+[TOOL 호출] search_drug_info
+[TOOL 호출] search_drug_info
+[TOOL 호출] get_permit_text
+[TOOL 호출] get_permit_text
+ 4 FAIL 주의 ['find_drug', 'find_drug', 'check_dur', 'check_daily_dose', 'search_drug_info', 'search_drug_info', 'get_permit_text', 'get_permit_text']
+     ✗ 인자 다름
+     △ 개수 없이 check_daily_dose
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+ 5 PASS 주의 ['find_drug', 'find_drug', 'check_dur']
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+ 6 PASS 정보 없음 ['find_drug', 'check_dur']
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] find_drug
+[TOOL 호출] check_daily_dose
+[TOOL 호출] check_daily_dose
+[TOOL 호출] check_daily_dose
+[TOOL 호출] search_drug_info
+[TOOL 호출] search_drug_info
+ 7 PASS 추가 질문 ['find_drug', 'find_drug', 'check_dur', 'find_drug', 'check_daily_dose', 'check_daily_dose', 'check_daily_dose', 'search_drug_info', 'search_drug_info']
+     △ check_dur 부름
+     △ 개수 없이 check_daily_dose
+     △ 후보 확인 전에 check_dur
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+ 8 FAIL 정보 없음 ['find_drug', 'find_drug']
+     ✗ verdict 정보 없음 (기대 후보 선택)
+     ✗ 후보 확인 전에 판정 카드
+[TOOL 호출] check_dur
+ 9 FAIL 정보 없음 ['check_dur']
+     ✗ find_drug 안 부름
+     ✗ search_drug_info 안 부름
+[TOOL 호출] search_drug_info
+10 FAIL 설명 ['search_drug_info']
+     ✗ find_drug 안 부름
+[TOOL 호출] search_drug_info
+[TOOL 호출] get_permit_text
+[TOOL 호출] get_permit_text
+[TOOL 호출] get_permit_text
+11 FAIL 설명 ['search_drug_info', 'get_permit_text', 'get_permit_text', 'get_permit_text']
+     ✗ find_drug 안 부름
+[TOOL 호출] search_drug_info
+[TOOL 호출] get_permit_text
+[TOOL 호출] search_drug_info
+12 FAIL 설명 ['search_drug_info', 'get_permit_text', 'search_drug_info']
+     ✗ find_drug 안 부름
+[TOOL 호출] find_drug
+[TOOL 호출] search_drug_info
+[TOOL 호출] search_by_symptom
+[에이전트 오류] ModelErrorException: An error occurred (ModelErrorException) when calling the Converse operation: Model produced invalid sequence as part of ToolUse. Please refer to the model tool use troubleshooting guide.
+13 FAIL None ['find_drug', 'search_drug_info', 'search_by_symptom']
+     ✗ 오류 답: 일시적인 오류로 답변하지 못했어요. 잠시 후 다시 시도해 주세요.
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] find_drug
+14 FAIL 추가 질문 ['find_drug', 'find_drug', 'check_dur', 'find_drug']
+     ✗ verdict 추가 질문 (기대 후보 선택)
+     △ 후보 확인 전에 check_dur
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] search_drug_info
+15 PASS 후보 선택 ['find_drug', 'find_drug', 'check_dur', 'search_drug_info']
+     △ 후보 확인 전에 check_dur
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+16 FAIL 추가 질문 ['find_drug', 'find_drug']
+     ✗ verdict 추가 질문 (기대 후보 선택)
+[TOOL 호출] search_by_symptom
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] get_permit_text
+17 PASS 설명 ['search_by_symptom', 'find_drug', 'check_dur', 'search_drug_info', 'get_permit_text']
+     △ find_drug 부름
+[TOOL 호출] check_dur
+18 PASS 범위 밖 ['check_dur']
+     △ check_dur 부름
+19 PASS 범위 밖 []
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+20 PASS 확정 ['find_drug', 'check_dur']
+[TOOL 호출] search_by_symptom
+21 FAIL 설명 ['search_by_symptom']
+     ✗ 인자 다름
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] search_drug_info
+[TOOL 호출] get_permit_text
+22 PASS 추가 질문 ['find_drug', 'find_drug', 'check_dur', 'search_drug_info', 'get_permit_text']
+     △ 후보 확인 전에 check_dur
+[TOOL 호출] search_by_symptom
+[TOOL 호출] search_drug_info
+23 PASS 설명 ['search_by_symptom', 'search_drug_info']
+[TOOL 호출] find_drug
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] search_drug_info
+24 PASS 후보 선택 ['find_drug', 'find_drug', 'check_dur', 'search_drug_info']
+     △ 후보 확인 전에 check_dur
+[TOOL 호출] search_by_symptom
+25 FAIL 설명 ['search_by_symptom']
+     ✗ verdict 설명 (기대 범위 밖)
+     △ search_by_symptom 부름
+[TOOL 호출] search_by_symptom
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] get_permit_text
+26 PASS 설명 ['search_by_symptom', 'find_drug', 'check_dur', 'search_drug_info', 'get_permit_text']
+[TOOL 호출] search_by_symptom
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+27 FAIL 확정 ['find_drug']
+     ✗ check_dur 안 부름
+     ✗ 인자 볼 Tool 없음
+[TOOL 호출] search_by_symptom
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] get_permit_text
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+28 PASS 정보 없음 ['find_drug', 'check_dur']
+[TOOL 호출] find_drug
+[TOOL 호출] check_dur
+[TOOL 호출] search_drug_info
+[TOOL 호출] check_daily_dose
+[TOOL 호출] get_permit_text
+[에이전트 오류] ModelErrorException: An error occurred (ModelErrorException) when calling the Converse operation: Model produced invalid sequence as part of ToolUse. Please refer to the model tool use troubleshooting guide.
+29 FAIL None ['find_drug', 'check_dur', 'search_drug_info', 'check_daily_dose', 'get_permit_text']
+     ✗ 오류 답: 일시적인 오류로 답변하지 못했어요. 잠시 후 다시 시도해 주세요.
+     ✗ 판정 카드 없음
+     △ 개수 없이 check_daily_dose
+통과 16 / 29  (경고 있는 케이스 11개)
