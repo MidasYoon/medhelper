@@ -13,7 +13,31 @@ _ORIG: dict[str, str] = {} # DB 상의 원래 이름
 _ALIASES: dict[str, str] = {} # 별칭명, item_seq
 _CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "aliases.csv"
 
+# 이름 끝에 붙어 오는 조사 (긴 것부터 뗌). 예: 타이래놀이랑 → 타이래놀
+_PARTICLES = ("이랑", "하고", "이나", "이요", "에요", "랑", "이", "가", "은", "는", "을", "를", "와", "과", "도", "요")
+
 def resolve_drug(name: str, db: Session) -> dict:
+    result = _resolve(name, db)
+    if result["status"] == "exact":
+        return result
+    # 못 찾았거나 후보만 나오면 끝의 조사를 떼고 다시 찾음 (판콜에이처럼 이름이 조사로 끝나는 약은 위에서 exact)
+    # 판콜에이랑 → 판콜에(이랑) / 판콜에이(랑) 처럼 떼는 방법이 여럿이라 exact 가 나오는 쪽을 씀
+    retries = [_resolve(s, db) for s in strip_particles(name) if len(normalize(s)) >= 2]
+    for retry in retries:
+        if retry["status"] == "exact":
+            return retry
+    if result["status"] == "fail":
+        for retry in retries:
+            if retry["status"] != "fail":
+                return retry
+    return result
+
+def strip_particles(name: str) -> list[str]:
+    # 끝의 조사를 뗀 이름들 (긴 조사부터)
+    name = name.strip()
+    return [name[: -len(p)] for p in _PARTICLES if name.endswith(p)]
+
+def _resolve(name: str, db: Session) -> dict:
     name_norm = normalize(name) #정규화
     if not name_norm:   # 빈 입력·공백·괄호만 있는 입력은 찾을 수 없음
         return {"status": "fail", "candidates": []}

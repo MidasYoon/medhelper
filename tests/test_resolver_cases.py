@@ -214,5 +214,27 @@ class TestTypoEvaluation(Base):
         self.assertGreaterEqual(hit, 13, f"오타 평가 {hit}/20")
 
 
+class TestParticle(Base):
+    """이름 끝에 조사가 붙어 와도 찾는다 (LLM 이 "타이래놀이랑" → "타이래놀이" 처럼 넘김)."""
+
+    def test_particle_exact(self):
+        res = self.r("판콜에이랑")
+        self.assertEqual(res["status"], "exact")
+        self.assertEqual(res["item_name"], "판콜에이내복액")
+
+    def test_name_ending_with_particle(self):
+        # 판콜에이는 "이"로 끝나도 그대로 exact
+        self.assertEqual(self.r("판콜에이")["status"], "exact")
+
+    def test_particle_after_typo(self):
+        # 오타 + 조사: fail 이 아니라 후보로
+        res = self.r("타이래놀이")
+        self.assertEqual(res["status"], "candidates")
+        self.assertTrue(any("타이레놀" in c["item_name"] for c in res["candidates"]))
+
+    def test_unknown_still_fail(self):
+        self.assertEqual(self.r("감기약ABC123")["status"], "fail")
+
+
 if __name__ == "__main__":
     unittest.main()
