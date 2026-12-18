@@ -55,7 +55,7 @@ CASES = [
     {"no": 5, "profile": PREGNANT, "turns": ["우리 아버지 75세신데 타이레놀정이랑 아스피린 같이 드셔도 돼?"],
      "must": ["find_drug", "check_dur"], "verdicts": JUDGE,
      "args": lambda a: not a["check_dur"].get("pregnant") and a["check_dur"].get("birth_year") in (YEAR - 75, YEAR - 76)},
-    {"no": 6, "turns": ["생후 8개월 아기한테 챔프 시럽 먹여도 돼?"], "must": ["find_drug", "check_dur"], "verdicts": JUDGE,
+    {"no": 6, "turns": ["생후 8개월 아기한테 챔프 시럽 먹여도 돼?"], "must": ["find_drug", "check_dur"], "verdicts": ["주의"], "card": True,
      "args": lambda a: a["check_dur"].get("birth_year") == YEAR},
     {"no": 7, "turns": ["엄마가 판콜에이랑 타이레놀 같이 드셔도 돼?"], "must_not": ["check_dur"], "verdicts": ["추가 질문"]},
     {"no": 8, "turns": ["타이레놀 2정씩 하루 4번이랑 판콜에이 1병씩 하루 3번 먹어도 돼?"], "must": ["find_drug"],

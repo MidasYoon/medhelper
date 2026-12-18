@@ -131,6 +131,10 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
 
     # 후보 버튼으로 고른 약이면 원래 질문을 이어서 하라고 분명하게 바꿔 보냄
     prev = _last_turn.get(login_id, {})
+    # 위쪽 답의 옛 버튼을 누르면 그 버튼을 보여 준 턴을 이어 감
+    buttons = prev.get("buttons", {})
+    if question not in [c.item_name for c in prev.get("candidates", [])] and question in buttons:
+        prev = buttons[question]
     last = prev.get("candidates", [])
     picked_items = [c.item_seq for c in last if c.item_name == question][:1]
     picked = bool(picked_items)
@@ -153,7 +157,8 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
     # 다른 사람 약인데 나이가 없으면 LLM 을 부르기 전에 나이부터 물음 (LLM 이 먼저 찾은 후보가 기록에 남지 않게)
     if other and other_birth is None and not follow and (wants_judge or FIND_QUESTION.search(question)):
         _last_turn[login_id] = {"candidates": [], "items": [], "other": True, "birth_year": None,
-                                "asked_age": True, "asked_name": False, "judge": True, "question": question}
+                                "asked_age": True, "asked_name": False, "judge": True, "question": question,
+                                "buttons": buttons}
         return ChatResponse(answer=AGE_ANSWER)
     if picked:
         text = PICKED_MESSAGE.format(
@@ -240,7 +245,9 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
         # LLM 이 check_dur 에 대상 정보를 잘못 넘겼으면 코드가 아는 정보로 다시 판정
         if judgement is not None and not _same_target(judgement.profile_applied, _target(login_id, other, other_birth)):
             judgement = _judge([d.item_seq for d in judgement.drugs], login_id, other, other_birth)
-            verdict, answer = LEVEL_VERDICT[judgement.level], FIXED_ANSWER
+            # 다시 판정해도 단계가 같으면 LLM 설명은 그대로 둠
+            if LEVEL_VERDICT[judgement.level] != verdict:
+                verdict, answer = LEVEL_VERDICT[judgement.level], FIXED_ANSWER
         answer, judgement = verify(verdict, answer, judgement)
         # 모델이 안내 문장을 빠뜨리면 붙임
         if verdict in CLOSING_VERDICTS and not answer.endswith(CLOSING) and answer not in (FIXED_ANSWER, CARD_ANSWER):
@@ -259,4 +266,7 @@ def chat(req: ChatRequest, login_id: str) -> ChatResponse:
         "judge": wants_judge or forced == "설명",
         "question": original,
     }
+    # 이번에 보여 준 버튼마다 이 턴 상태를 기억해 둠 (나중에 눌러도 이어 가게)
+    state = _last_turn[login_id]
+    _last_turn[login_id]["buttons"] = {**buttons, **{c.item_name: state for c in candidates}}
     return ChatResponse(answer=answer, judgement=judgement, candidates=candidates, sources=med.sources)
