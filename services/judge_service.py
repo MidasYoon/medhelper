@@ -51,6 +51,7 @@ def check_dur(item_seqs: list[str], pregnant: bool, birth_year: int | None, cond
     result["findings"] += _efficacy_duplicate(durs, item_seqs) # 효능군중복
     result["findings"] += _duplicate_ingredient(ingredients, item_seqs) # 같은 성분 중복
     result["findings"] += _condition_text(text, drugs, conditions) # 지병 여부
+    result["findings"] += _age_text(text, drugs, birth_year) # 주의사항 글의 나이 (DUR 연령금기에 없는 약)
     result["findings"] += _interaction_text(text, drugs, ingredients, item_seqs)
 
     result["level"], result["title"] = _level_and_title(result["findings"])
@@ -307,6 +308,46 @@ def _condition_text(texts, dur_rows, conditions):
                     "source": "e약은요 주의사항" if t.source == "easy" else "허가정보 주의사항",
                     "detail": f"{d.item_name} 주의사항에 '{word}'가 나와요.",
                     "quote": hit,
+                    "chunk_id": f"{t.item_seq}:{t.section}",
+                })
+    return findings
+
+# 예: 만 3개월 미만, 만 2세 미만, 15세 이하
+_AGE_TEXT = re.compile(r"(?:만\s*)?(\d+)\s*(세|개월)\s*(미만|이하)")
+
+def _age_text(texts, dur_rows, birth_year):
+    if birth_year is None:
+        return []
+    age = date.today().year - birth_year  # 1살 미만이면 0
+
+    findings = []
+    contraindication = set()
+    for t in texts:
+        d = dur_rows.get(t.item_seq)
+        if d is None or d.otc_type == "전문의약품":
+            continue
+        # 지병과 같은 글에서 찾되, 용량표가 있는 사용법은 뺌
+        if d.has_easy and not (t.source == "easy" and t.section in ("atpn_warn", "atpn")):
+            continue
+        if not d.has_easy and not (t.source == "permit" and t.section == "atpn"):
+            continue
+
+        for s in re.split(r"[.\n]", t.body):
+            for m in _AGE_TEXT.finditer(s):
+                n, unit, kind = int(m.group(1)), m.group(2), m.group(3)
+                months = age * 12  # 개월 수는 모르므로 가장 어린 쪽으로 봄
+                limit = n if unit == "개월" else n * 12
+                hit = months < limit if kind == "미만" else months <= limit
+                if not hit or (t.item_seq, m.group(0)) in contraindication:
+                    continue
+                contraindication.add((t.item_seq, m.group(0)))
+                findings.append({
+                    "type": "condition_text",
+                    "level": "caution",
+                    "item_seqs": [t.item_seq],
+                    "source": "e약은요 주의사항" if t.source == "easy" else "허가정보 주의사항",
+                    "detail": f"{d.item_name} 주의사항에 '{m.group(0)}'이 나와요.",
+                    "quote": s.strip(),
                     "chunk_id": f"{t.item_seq}:{t.section}",
                 })
     return findings
