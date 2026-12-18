@@ -71,8 +71,9 @@
 - **한 번만 돌렸어요.** Opus 5.5는 temperature를 지원하지 않아 다시 돌리면 숫자가 조금 바뀔 수 있어요.
 - **전문의약품이 대부분이에요.** 병용금기 규칙이 대부분 전문약 성분이라서요. 일반약끼리의 조합만 따로 보면 결과가 다를 수 있어요.
 - **빠진 모델**
-  - Claude Haiku 4.5: 이 계정에 Anthropic 사용 사례 양식이 제출되지 않아 호출이 막힘 (AWS 콘솔에서 제출 필요) → Haiku 5.5로 대신함
-  - GPT 5.5: 첫 실행에서는 응답했으나, 다시 돌릴 때 `AccessDenied (not available for this account)` → 제외. 첫 실행 결과는 `max_tokens 400`에서 답이 잘려 쓸 수 없었음
+  - 비용 때문에 학원 계정과 개인 계정(프리티어)을 번갈아 써서, 계정마다 쓸 수 있는 모델이 달랐어요.
+  - Claude Haiku 4.5: 이 실험 때 쓴 계정에는 Anthropic 사용 사례 양식이 없어 호출이 막힘 → Haiku 5.5로 대신함 (다른 계정으로 돌린 Haiku 4.5 결과는 `docs/MedHelper_최종_비교평가_보고서.html`)
+  - GPT 5.5: 첫 실행에서는 응답했으나, 다시 돌릴 때 쓴 계정에서는 `AccessDenied (not available for this account)` → 제외. 첫 실행 결과는 `max_tokens 400`에서 답이 잘려 쓸 수 없었음
 - **"약 이름만" 조건은 이번 문서에 없어요.** 첫 실행(`max_tokens 400`)에서 잘리지 않은 Nova 결과만 참고로: Nova 2 Lite 6/20, Nova Pro 8/20, 그리고 Nova 2 Lite가 금기 쌍 1개를 **"문제없음"**이라고 했어요 (성분을 주면 0건). 다른 모델은 다시 돌려야 해요.
 
 ## 6. 다시 돌리기

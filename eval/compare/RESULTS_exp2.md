@@ -29,7 +29,7 @@
 | Nova Lite (1세대) | 20/29 | 14 | 2 | 8.0초 | 1,481,131 | 21,780 |
 | Nova Micro | 16/29 | 11 | 2 | 5.6초 | 1,038,042 | 11,788 |
 
-> 참고: 팀 기록(`02_decisions.md` D-32)의 Nova 2 Lite 결과도 28/29 — 같은 숫자가 나와서 실행 환경이 맞다는 확인이 돼요.
+> 참고: Nova 2 Lite는 실행마다 1문항씩 달라요. 같은 29문항 기록이 셋 있어요 — 팀 기록(`02_decisions.md` D-32) 28/29, 이 실험 28/29, MedHelper 보고서 실행(`eval/nova_result.json`) 27/29. 이 실험과 MedHelper 실행은 둘 다 14번이 실패했고, MedHelper 실행은 12번도 실패했어요 (D-32는 실패 문항이 적혀 있지 않음). 한 숫자로 쓸 때는 28/29(3번 중 2번), 범위로는 27~28/29.
 
 ### 문항별 (P 통과 / F 실패 / w 경고)
 
@@ -69,11 +69,12 @@
 
 ## 5. 한계
 
-- **1회 실행**이고 29문항이라, 1~2문항 차이는 운일 수 있어요. `agent_eval.py --repeat 3`으로 다시 돌려 보면 좋아요.
+- **1회 실행**이고 29문항이라, 1~2문항 차이는 운일 수 있어요 (Nova 2 Lite도 실행마다 27~28/29). `agent_eval.py --repeat 3`으로 다시 돌려 보면 좋아요.
 - **프롬프트가 Nova 2 Lite에 맞춰져 있어요** (D-32 등에서 Nova 2 Lite 평가로 고쳐 옴). 다른 모델에 공정한 비교는 아니에요.
 - 5개 모델을 동시에 돌려서, Rerank 시간 초과(2초) → Ensemble 결과로 대신 쓰는 일이 몇 번 있었어요. 검색 결과가 조금 달라졌을 수 있어요.
 - **빠진 모델**
-  - Claude Haiku 5.5 · Sonnet 5.5 · Opus 5.5 · Fable 5.1, GPT 5.4 · 5.5, GLM 5.4: 실험 1 때는 됐는데 오늘 오후부터 `AccessDenied (not available for this account)` — 계정의 모델 접근 설정이 바뀐 것 같아요 (AWS 콘솔에서 확인 필요)
+  - Claude Haiku 5.5 · Sonnet 5.5 · Opus 5.5 · Fable 5.1, GPT 5.4 · 5.5, GLM 5.4: 이 실험 때 쓴 계정에서 `AccessDenied (not available for this account)`. 비용 때문에 학원 계정과 개인 계정(프리티어)을 번갈아 써서, 실험 1 때 쓴 계정과 쓸 수 있는 모델이 달랐어요
+  - Claude Haiku 4.5: 다른 계정으로 따로 돌린 결과가 MedHelper 보고서에 있어요 (`eval/haiku_result.json`, 17/29)
   - Kimi K3: 호출은 되지만 1번 문항에서 10분 넘게 응답이 없어 중단
 - 가격(원)은 계산하지 않았어요. 토큰 수만 적었어요 — 모델별 단가를 곱하면 돼요.
 
@@ -87,4 +88,4 @@ python eval/compare/agent_models.py
 python eval/compare/report_exp2.py
 ```
 
-모델을 고르려면 `--models global.anthropic.claude-sonnet-5-5 ...` (접근이 돌아오면 Claude 5.x를 추가).
+모델을 고르려면 `--models global.anthropic.claude-sonnet-5-5 ...` (Claude 5.x가 되는 계정으로 실행).

@@ -1,0 +1,4 @@
+﻿mode,method,queries,success,errors,precision,hit1,hit5,mrr,mean_retrieval_sec,mean_rerank_sec,mean_total_sec
+raw,hybrid,20,20,0,0.2,0.35,0.5,0.4167,0.1926,0,0.1926
+raw,amazon,20,20,0,0.33,0.4,0.65,0.5125,0.1926,0.8159,1.0085
+raw,cohere,20,20,0,0.41,0.35,0.7,0.4933,0.1926,0.4074,0.6
