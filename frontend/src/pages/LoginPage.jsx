@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { login, signup } from '../api/auth.js'
 import { CONDITIONS, useUser } from '../user/userContext.js'
 import styles from './LoginPage.module.css'
 
 function ProfileForm({ profile, onSave, onMessage }) {
   const [form, setForm] = useState(profile)
+  const navigate = useNavigate()
 
   const toggleCondition = (c) => {
     setForm((prev) => ({
@@ -20,7 +22,7 @@ function ProfileForm({ profile, onSave, onMessage }) {
     onMessage('')
     try {
       await onSave(form)
-      onMessage('내 정보를 저장했어요. 모든 답변과 검색에 반영돼요.')
+      navigate('/')  // 저장하면 복약 상담으로 (저장 여부는 상단 배지로 보임)
     } catch (err) {
       onMessage(err.message)
     }
@@ -73,14 +75,31 @@ function ProfileForm({ profile, onSave, onMessage }) {
 }
 
 function LoginPage() {
-  const { username, profile, isGuest, saveProfile, loginAs, logout } = useUser()
+  const { profile, isGuest, saveProfile, loginAs } = useUser()
   const [loginId, setLoginId] = useState('')
   const [password, setPassword] = useState('')
+  const [passwordCheck, setPasswordCheck] = useState('')
+  const [isSignup, setIsSignup] = useState(false)  // true 면 회원가입 폼
   const [message, setMessage] = useState('')
+
+  const isEmpty = () => {
+    if (loginId && password) return false
+    setMessage('아이디와 비밀번호를 입력해 주세요')
+    return true
+  }
+
+  // 로그인 폼 ↔ 회원가입 폼
+  const changeForm = (signupForm) => {
+    setIsSignup(signupForm)
+    setPassword('')
+    setPasswordCheck('')
+    setMessage('')
+  }
 
   const handleLogin = async (e) => {
     e.preventDefault()
     setMessage('')
+    if (isEmpty()) return
     try {
       const res = await login(loginId, password)
       loginAs(res.login_id, res.token)
@@ -90,11 +109,18 @@ function LoginPage() {
     }
   }
 
-  // 같은 아이디 · 비밀번호 칸으로 가입. 자동 로그인은 하지 않음
-  const handleSignup = async () => {
+  // 가입이 끝나면 로그인 폼으로 돌아감. 자동 로그인은 하지 않음
+  const handleSignup = async (e) => {
+    e.preventDefault()
     setMessage('')
+    if (isEmpty()) return
+    if (password !== passwordCheck) {
+      setMessage('비밀번호가 서로 달라요')
+      return
+    }
     try {
       await signup(loginId, password)
+      changeForm(false)
       setMessage('회원가입 되었습니다. 로그인해 주세요.')
     } catch (err) {
       setMessage(err.message)  // 서버 문구 그대로 (409 이미 있는 아이디 등)
@@ -103,35 +129,56 @@ function LoginPage() {
 
   return (
     <div className={styles.page}>
-      <section className={styles.box}>
-        <h2>로그인</h2>
-        {isGuest ? (
-          <form className={styles.form} onSubmit={handleLogin}>
-            <input value={loginId} onChange={(e) => setLoginId(e.target.value)} placeholder="아이디" />
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="비밀번호"
-            />
-            <div className={styles.buttons}>
-              <button type="submit" className="primary" disabled={!loginId || !password}>
-                로그인
-              </button>
-              <button type="button" onClick={handleSignup} disabled={!loginId || !password}>
-                회원가입
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className={styles.row}>
-            <span>
-              <b>{username}</b> 님으로 로그인 중
-            </span>
-            <button onClick={logout}>로그아웃</button>
-          </div>
-        )}
-      </section>
+      {/* 로그인 뒤에는 상단 계정 메뉴가 있어서 로그인 칸을 숨김 */}
+      {isGuest && (
+        <section className={styles.box}>
+          <h2>{isSignup ? '회원가입' : '로그인'}</h2>
+          {isSignup && (
+            <form className={styles.form} onSubmit={handleSignup}>
+              <input value={loginId} onChange={(e) => setLoginId(e.target.value)} placeholder="아이디" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="비밀번호"
+              />
+              <input
+                type="password"
+                value={passwordCheck}
+                onChange={(e) => setPasswordCheck(e.target.value)}
+                placeholder="비밀번호 확인"
+              />
+              <div className={styles.buttons}>
+                <button type="submit" className="primary">
+                  가입하기
+                </button>
+                <button type="button" onClick={() => changeForm(false)}>
+                  로그인으로 돌아가기
+                </button>
+              </div>
+            </form>
+          )}
+          {!isSignup && (
+            <form className={styles.form} onSubmit={handleLogin}>
+              <input value={loginId} onChange={(e) => setLoginId(e.target.value)} placeholder="아이디" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="비밀번호"
+              />
+              <div className={styles.buttons}>
+                <button type="submit" className="primary">
+                  로그인
+                </button>
+                <button type="button" onClick={() => changeForm(true)}>
+                  회원가입
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      )}
 
       <section className={styles.box}>
         <h2>내 정보</h2>
@@ -140,9 +187,24 @@ function LoginPage() {
           <p className={styles.help}>로그인하면 내 정보를 저장할 수 있어요.</p>
         ) : (
           <>
-            <p className={styles.help}>
-              임신 여부와 지병을 고르면 모든 답변과 약품 검색에 반영돼요. 로그아웃하면 지워져요.
-            </p>
+            {/* 출생연도가 없으면 아직 입력하지 않은 것으로 봄 (임신 · 지병은 빈 값이 '해당 없음'과 같아서) */}
+            {profile.birth_year ? (
+              <p className={styles.help}>
+                임신 여부와 지병을 고르면 모든 답변과 약품 검색에 반영돼요. 로그아웃하면 지워져요.
+              </p>
+            ) : (
+              <div className={styles.notice}>
+                <b>정확하고 안전한 안내를 위해 내 정보를 입력해 주세요</b>
+                <p>
+                  임신 여부, 지병, 나이에 따라 주의해야 할 약이 달라져요. 입력하지 않으면 이런
+                  주의 사항을 빠뜨리고 안내할 수 있어요.
+                </p>
+                <p>
+                  해당하는 항목이 없으면 출생연도만 입력하고 저장해 주세요. 내 정보는 로그아웃하면
+                  지워지니 로그인할 때마다 확인해 주세요.
+                </p>
+              </div>
+            )}
             {/* 서버에서 내 정보를 다시 받으면 key 가 바뀌어 폼이 새로 그려짐 */}
             <ProfileForm
               key={JSON.stringify(profile)}

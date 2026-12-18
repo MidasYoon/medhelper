@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import ProfileBadge from './components/ProfileBadge.jsx'
 import ChatPage from './pages/ChatPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -11,13 +11,16 @@ function App() {
     <UserProvider>
       <div className="app">
         <header className="header">
-          <h1 className="logo">복약 도우미</h1>
+          {/* 로고를 누르면 복약 상담으로 */}
+          <Link to="/" className="logo">
+            <img src="/logo.svg" alt="" />
+            <h1>복약 도우미</h1>
+          </Link>
           <nav className="nav">
             <NavLink to="/" end>
               복약 상담
             </NavLink>
             <NavLink to="/search">약품 검색</NavLink>
-            <NavLink to="/login">내 정보</NavLink>
           </nav>
           <ProfileBadge />
         </header>
